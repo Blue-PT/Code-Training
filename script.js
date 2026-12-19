@@ -379,6 +379,7 @@ const DEFAULT_STATE = {
   activeLesson: "hello",
   theme: "light",
   accent: "graphite",
+  customAccent: "#0071e3",
   glassMode: "balanced",
   fontScale: "default",
   layoutMode: "split",
@@ -418,12 +419,13 @@ function cacheElements() {
     "consoleStatus","consoleOutput","consoleFeedback","nextSuccessButton","xpPill","xpText","levelText","levelRing",
     "xpProgressText","streakCount","challengesButton","customizeButton","challengeDrawer","drawerScrim","closeDrawer",
     "drawerTitle","drawerLanguage","challengeList","customizePopover","popoverBackdrop","closeCustomize",
-    "accentSwatches","resetProgress","toastRegion","copyExpected","languageSelect","homeView","learnView",
+    "accentSwatches","customAccentPicker","resetProgress","toastRegion","copyExpected","languageSelect","homeView","learnView",
     "languageView","progressView","practiceView","courseModules","lessonPanel","courseProgressText","mobileNavSelect",
     "courseProgressFill","courseProgressPercent","languageGrid","languageSearch","homeProgressTitle",
     "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
     "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
-    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount","soundVisualizer"
+    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount","soundVisualizer",
+    "courseContinueButton","courseProgressTrack","editorCard"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -458,6 +460,8 @@ function saveState() {
 }
 
 function migrateAndApplyState() {
+  if (!/^#[\da-f]{6}$/i.test(state.customAccent)) state.customAccent = "#0071e3";
+  if (!["graphite","blue","sage","amber","coral","plum","custom"].includes(state.accent)) state.accent = "graphite";
   if (!["soft", "balanced", "liquid"].includes(state.glassMode)) state.glassMode = "balanced";
   if (!CHALLENGES[state.activeLanguage]) state.activeLanguage = "lua";
   for (const language of LANGUAGE_INFO) {
@@ -483,12 +487,33 @@ function applyAppearance() {
   const root = document.documentElement;
   root.dataset.theme = state.theme;
   root.dataset.accent = state.accent;
+  applyCustomAccent(root);
   root.dataset.glass = state.glassMode;
   root.dataset.fontScale = state.fontScale;
   root.dataset.motion = state.motionMode;
   els.practiceView.classList.toggle("focus-mode", state.layoutMode === "focus");
   const dark = state.theme === "dark" || (state.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0b0b0d" : "#f5f5f7");
+}
+
+function applyCustomAccent(root) {
+  if (state.accent !== "custom") {
+    ["--accent", "--accent-rgb", "--accent-foreground", "--custom-accent"].forEach(property => root.style.removeProperty(property));
+    return;
+  }
+  const hex = state.customAccent.slice(1);
+  const rgb = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
+  const linear = rgb.map(value => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  const darkContrast = (luminance + 0.05) / 0.05;
+  root.style.setProperty("--accent", state.customAccent);
+  root.style.setProperty("--accent-rgb", rgb.join(", "));
+  root.style.setProperty("--accent-foreground", whiteContrast > darkContrast ? "#ffffff" : "#000000");
+  root.style.setProperty("--custom-accent", state.customAccent);
 }
 
 function bindEvents() {
@@ -509,6 +534,13 @@ function bindEvents() {
     if (!button) return;
     selectLesson(button.dataset.lessonId);
   });
+  els.courseContinueButton.addEventListener("click", () => {
+    els.lessonPanel.scrollIntoView({ behavior: state.motionMode === "reduced" ? "instant" : "smooth", block: "start" });
+    document.getElementById("lessonTitle")?.focus({ preventScroll: true });
+  });
+  els.customAccentPicker.addEventListener("focus", activateCustomAccent);
+  els.customAccentPicker.addEventListener("input", () => updateCustomAccent(els.customAccentPicker.value));
+  els.customAccentPicker.addEventListener("change", () => showToast("Custom accent saved"));
   els.arcadeGameList.addEventListener("click", event => {
     const button = event.target.closest("[data-game-id]");
     if (button) selectGame(button.dataset.gameId);
@@ -677,9 +709,12 @@ function renderCourse() {
   els.courseProgressText.textContent = `${completedCount} of 12 lessons complete`;
   els.courseProgressFill.style.width = `${percent}%`;
   els.courseProgressPercent.textContent = `${percent}%`;
+  els.courseProgressTrack.setAttribute("aria-valuenow", String(percent));
+  const activeLevelIndex = COURSE_LEVELS.findIndex(level => level.lessons.some(lesson => lesson.id === activeLesson));
 
   els.courseModules.innerHTML = COURSE_LEVELS.map((level, index) => {
     const levelDone = level.lessons.filter(lesson => state.completedLessons[lesson.id]).length;
+    const levelActive = index === activeLevelIndex;
     const lessons = level.lessons.map((lesson, lessonIndex) => {
       const active = activeLesson === lesson.id;
       const complete = Boolean(state.completedLessons[lesson.id]);
@@ -689,8 +724,8 @@ function renderCourse() {
         <span class="lesson-state">${complete ? "Done" : active ? "Open" : ""}</span>
       </button>`;
     }).join("");
-    return `<section class="course-level ${level.tone}">
-      <header class="course-level-header"><span class="level-number">LEVEL ${String(index + 1).padStart(2, "0")}</span><span class="level-count">${levelDone}/3</span></header>
+    return `<section class="course-level ${level.tone}${levelActive ? " current" : ""}${levelDone === level.lessons.length ? " complete" : ""}"${levelActive ? ' aria-current="step"' : ""}>
+      <header class="course-level-header"><span class="level-number"><span class="level-node">${levelDone === level.lessons.length ? "✓" : String(index + 1).padStart(2, "0")}</span>LEVEL ${String(index + 1).padStart(2, "0")}</span><span class="level-count">${levelDone}/3</span></header>
       <h2>${escapeHTML(level.title)}</h2><p>${escapeHTML(level.subtitle)}</p>
       <div class="course-lesson-list">${lessons}</div>
     </section>`;
@@ -707,9 +742,9 @@ function renderLesson() {
   const sample = language.examples?.[lesson.concept] || language.example;
   const complete = Boolean(state.completedLessons[lesson.id]);
   const nextLesson = getNextLesson(lesson.id);
-  els.lessonPanel.innerHTML = `<div class="lesson-content">
+  els.lessonPanel.innerHTML = `<div class="lesson-content lesson-arriving">
     <div class="lesson-topline"><span class="lesson-level-tag">${escapeHTML(lesson.level.title)}</span><span>${lesson.time} read</span></div>
-    <h2>${escapeHTML(lesson.title)}</h2>
+    <h2 id="lessonTitle" tabindex="-1">${escapeHTML(lesson.title)}</h2>
     <p class="lesson-body">${escapeHTML(lesson.body)}</p>
     <div class="lesson-takeaway"><span class="takeaway-mark">✦</span><p><strong>The big idea</strong><br />Code is a set of small, clear instructions. Try changing the example and notice what happens.</p></div>
     <div class="lesson-example-heading"><div><span class="eyebrow">A little ${escapeHTML(language.name)}</span><strong>Try reading this</strong></div><span class="example-file">example.${escapeHTML(language.extension)}</span></div>
@@ -759,6 +794,10 @@ function completeLesson() {
   renderProgressPage();
   showToast(`Lesson complete · +10 XP`);
   celebrateProgress();
+  els.lessonPanel.classList.remove("lesson-celebrating");
+  void els.lessonPanel.offsetWidth;
+  els.lessonPanel.classList.add("lesson-celebrating");
+  setTimeout(() => els.lessonPanel.classList.remove("lesson-celebrating"), 700);
   playChime("pass");
 }
 
@@ -1038,6 +1077,9 @@ function renderSettings() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  const picker = els.customAccentPicker;
+  if (picker.value !== state.customAccent) picker.value = state.customAccent;
+  picker.closest(".accent-custom").classList.toggle("active", state.accent === "custom");
   document.querySelectorAll(".setting-segment").forEach(updateSegmentedThumb);
 }
 
@@ -1129,6 +1171,8 @@ function handleEditorKeydown(event) {
 
 function runChallenge() {
   clearTimeout(runTimeout);
+  els.editorCard.classList.remove("is-passed", "is-failed");
+  els.editorCard.classList.add("is-running");
   const challenge = activeChallenge();
   els.consoleStatus.textContent = "Running";
   els.consoleStatus.className = "console-status running";
@@ -1143,6 +1187,8 @@ function runChallenge() {
     } catch {
       result = fail("This solution could not be checked. Review the challenge and try again.");
     }
+    els.editorCard.classList.remove("is-running");
+    els.editorCard.classList.add(result.success ? "is-passed" : "is-failed");
     els.consoleOutput.textContent = result.output;
     if (result.success) {
       els.consoleStatus.textContent = "Passed";
@@ -1301,7 +1347,7 @@ function closeCustomize() {
 
 function changeSetting(setting, value) {
   if (setting === "soundEnabled") value = value === "true";
-  if (setting === "accent" && !["graphite","blue","sage","amber","coral","plum"].includes(value)) return;
+  if (setting === "accent" && !["graphite","blue","sage","amber","coral","plum","custom"].includes(value)) return;
   if (setting === "glassMode" && !["soft","balanced","liquid"].includes(value)) return;
   if (setting === "theme" && !["light","dark","system"].includes(value)) return;
   if (setting === "fontScale" && !["compact","default","comfortable"].includes(value)) return;
@@ -1314,6 +1360,23 @@ function changeSetting(setting, value) {
   if (setting === "layoutMode") els.practiceView.classList.toggle("focus-mode", value === "focus");
   if (setting === "soundEnabled" && value) playChime("toggle");
   showToast("Preference updated");
+}
+
+function activateCustomAccent() {
+  if (state.accent === "custom") return;
+  state.accent = "custom";
+  saveState();
+  applyAppearance();
+  renderSettings();
+}
+
+function updateCustomAccent(value) {
+  if (!/^#[\da-f]{6}$/i.test(value)) return;
+  state.customAccent = value.toLowerCase();
+  state.accent = "custom";
+  saveState();
+  applyAppearance();
+  renderSettings();
 }
 
 function handleResetProgress() {

@@ -5,14 +5,14 @@ Code Training is a friendly, zero-dependency learning website for people discove
 ## Features
 
 - Home, Learn, Practice, Languages, and My Progress areas with in-page navigation
-- A 12-lesson beginner course organized into four levels
+- A 12-lesson beginner course organized into four animated, progress-aware levels
 - Starter challenge tracks for Lua, Python, JavaScript, TypeScript, Ruby, Go, Rust, Java, C, C++, C#, PHP, Swift, Kotlin, SQL, Bash, Dart, and R
 - An Arcade with output prediction, bug spotting, and code-ordering mini-games
 - Local draft saving, XP, course and game progress, levels, streaks, and challenge completion
-- Light, dark, and system themes with six accent colors and adjustable glass surfaces
+- Light, dark, and system themes, six curated accents plus a custom color picker, and adjustable glass surfaces
 - Compact, default, and comfortable text scales
 - Split and focus layouts
-- Flowing page transitions, tactile card transitions, and configurable reduced motion
+- Flowing page transitions, a live appearance preview, tactile learning and practice feedback, and configurable reduced motion
 - Optional synthesized navigation, run, game, and progress sounds with a small audio visualizer
 - Optional soft Web Audio run and success chimes
 - Keyboard-friendly challenge navigation and code editor
