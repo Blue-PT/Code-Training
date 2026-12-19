@@ -12,7 +12,7 @@ Code Training is a friendly, zero-dependency learning website for people discove
 - Light, dark, and system themes, six curated accents plus a custom color picker, and adjustable glass surfaces
 - Compact, default, and comfortable text scales
 - Split and focus layouts
-- Flowing page transitions, a live appearance preview, tactile learning and practice feedback, and configurable reduced motion
+- Slow, eased page and component transitions, a live appearance preview, gentle learning and practice feedback, and configurable reduced motion
 - Optional synthesized navigation, run, game, and progress sounds with a small audio visualizer
 - Optional soft Web Audio run and success chimes
 - Keyboard-friendly challenge navigation and code editor
