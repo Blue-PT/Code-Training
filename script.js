@@ -389,7 +389,9 @@ const DEFAULT_STATE = {
 
 let state = loadState();
 let runTimeout = null;
+let challengeRenderTimer = null;
 let resetConfirmTimer = null;
+let drawerCloseTimer = null;
 let currentView = "homeView";
 let activeLesson = "hello";
 let activeGameId = "output-oracle";
@@ -797,7 +799,7 @@ function completeLesson() {
   els.lessonPanel.classList.remove("lesson-celebrating");
   void els.lessonPanel.offsetWidth;
   els.lessonPanel.classList.add("lesson-celebrating");
-  setTimeout(() => els.lessonPanel.classList.remove("lesson-celebrating"), 700);
+  setTimeout(() => els.lessonPanel.classList.remove("lesson-celebrating"), 1050);
   playChime("pass");
 }
 
@@ -988,6 +990,7 @@ function activeChallenge() {
 }
 
 function renderChallenge(animate = false) {
+  clearTimeout(challengeRenderTimer);
   const challenge = activeChallenge();
   const language = getLanguageInfo(state.activeLanguage);
   const catalog = CHALLENGES[state.activeLanguage];
@@ -1024,9 +1027,17 @@ function renderChallenge(animate = false) {
     renderDots();
     updateLineNumbers();
     if (animate) requestAnimationFrame(() => els.missionContent.classList.remove("is-changing"));
+    else els.missionContent.classList.remove("is-changing");
   };
 
-  if (animate) setTimeout(update, 120); else update();
+  if (animate) {
+    challengeRenderTimer = setTimeout(() => {
+      challengeRenderTimer = null;
+      update();
+    }, state.motionMode === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
+  } else {
+    update();
+  }
   saveState();
 }
 
@@ -1284,7 +1295,7 @@ function celebrateProgress() {
   setTimeout(() => {
     els.xpPill.classList.remove("xp-celebrating");
     els.levelRing.classList.remove("progress-celebrating");
-  }, 900);
+  }, 1350);
 }
 
 function burstSparkles() {
@@ -1298,13 +1309,14 @@ function burstSparkles() {
     sparkle.setAttribute("aria-hidden", "true");
     sparkle.style.setProperty("--spark-x", x);
     sparkle.style.setProperty("--spark-y", y);
-    sparkle.style.setProperty("--spark-delay", `${index * 24}ms`);
+    sparkle.style.setProperty("--spark-delay", `${index * 55}ms`);
     els.consoleStatus.appendChild(sparkle);
-    setTimeout(() => sparkle.remove(), 760);
+    setTimeout(() => sparkle.remove(), 1250);
   });
 }
 
 function openDrawer() {
+  clearTimeout(drawerCloseTimer);
   renderDrawer();
   els.drawerScrim.hidden = false;
   els.drawerScrim.classList.add("open");
@@ -1318,7 +1330,11 @@ function closeDrawer() {
   els.challengeDrawer.classList.remove("open");
   els.challengeDrawer.setAttribute("aria-hidden", "true");
   els.drawerScrim.classList.remove("open");
-  setTimeout(() => { els.drawerScrim.hidden = true; }, 280);
+  const closeDuration = state.motionMode === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches ? 20 : 780;
+  drawerCloseTimer = setTimeout(() => {
+    if (!els.challengeDrawer.classList.contains("open")) els.drawerScrim.hidden = true;
+    drawerCloseTimer = null;
+  }, closeDuration);
   els.challengesButton.focus();
 }
 
@@ -1440,7 +1456,7 @@ function showToast(message) {
   els.toastRegion.appendChild(toast);
   setTimeout(() => {
     toast.classList.add("leaving");
-    setTimeout(() => toast.remove(), 240);
+    setTimeout(() => toast.remove(), 460);
   }, 2200);
 }
 
