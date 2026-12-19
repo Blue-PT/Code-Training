@@ -379,6 +379,7 @@ const DEFAULT_STATE = {
   activeLesson: "hello",
   theme: "light",
   accent: "graphite",
+  glassMode: "balanced",
   fontScale: "default",
   layoutMode: "split",
   motionMode: "fluid",
@@ -422,7 +423,7 @@ function cacheElements() {
     "courseProgressFill","courseProgressPercent","languageGrid","languageSearch","homeProgressTitle",
     "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
     "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
-    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount"
+    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount","soundVisualizer"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -457,6 +458,7 @@ function saveState() {
 }
 
 function migrateAndApplyState() {
+  if (!["soft", "balanced", "liquid"].includes(state.glassMode)) state.glassMode = "balanced";
   if (!CHALLENGES[state.activeLanguage]) state.activeLanguage = "lua";
   for (const language of LANGUAGE_INFO) {
     const key = language.id;
@@ -481,6 +483,7 @@ function applyAppearance() {
   const root = document.documentElement;
   root.dataset.theme = state.theme;
   root.dataset.accent = state.accent;
+  root.dataset.glass = state.glassMode;
   root.dataset.fontScale = state.fontScale;
   root.dataset.motion = state.motionMode;
   els.practiceView.classList.toggle("focus-mode", state.layoutMode === "focus");
@@ -604,28 +607,44 @@ function isKnownView(view) {
 
 function navigateTo(view, { updateHistory = true } = {}) {
   if (!isKnownView(view)) return;
-  currentView = view;
-  document.querySelectorAll(".page-view, .practice-view").forEach(section => {
-    const active = section.id === view;
-    section.hidden = !active;
-    section.classList.toggle("active", active);
-  });
-  document.querySelectorAll(".nav-link").forEach(button => {
-    const active = button.dataset.view === view;
-    button.classList.toggle("active", active);
-    if (active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
-  if (els.mobileNavSelect) els.mobileNavSelect.value = view;
-  if (updateHistory && window.location.hash !== `#${view}`) {
-    history.pushState({ view }, "", `#${view}`);
+  const changed = currentView !== view;
+  const updateView = () => {
+    currentView = view;
+    document.querySelectorAll(".page-view, .practice-view").forEach(section => {
+      const active = section.id === view;
+      section.hidden = !active;
+      section.classList.toggle("active", active);
+    });
+    document.querySelectorAll(".nav-link").forEach(button => {
+      const active = button.dataset.view === view;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    if (els.mobileNavSelect) els.mobileNavSelect.value = view;
+    if (updateHistory && window.location.hash !== `#${view}`) {
+      history.pushState({ view }, "", `#${view}`);
+    }
+    if (view === "learnView") renderCourse();
+    if (view === "languageView") renderLanguageCards();
+    if (view === "progressView") renderProgressPage();
+    if (view === "homeView") renderHome();
+    if (view === "arcadeView") renderArcade();
+    window.scrollTo({ top: 0, behavior: state.motionMode === "reduced" ? "instant" : "smooth" });
+  };
+  const canAnimate = changed && updateHistory && state.motionMode !== "reduced"
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (canAnimate && typeof document.startViewTransition === "function") {
+    document.documentElement.classList.add("is-view-transitioning");
+    const transition = document.startViewTransition(updateView);
+    transition.finished.then(
+      () => document.documentElement.classList.remove("is-view-transitioning"),
+      () => document.documentElement.classList.remove("is-view-transitioning")
+    );
+  } else {
+    updateView();
   }
-  if (view === "learnView") renderCourse();
-  if (view === "languageView") renderLanguageCards();
-  if (view === "progressView") renderProgressPage();
-  if (view === "homeView") renderHome();
-  if (view === "arcadeView") renderArcade();
-  window.scrollTo({ top: 0, behavior: state.motionMode === "reduced" ? "instant" : "smooth" });
+  if (changed && updateHistory) playChime("navigation");
 }
 
 function getLanguageInfo(languageId) {
@@ -714,6 +733,7 @@ function getNextLesson(lessonId) {
 
 function selectLesson(lessonId) {
   if (!courseLessonById(lessonId)) return;
+  if (activeLesson !== lessonId) playChime("select");
   activeLesson = lessonId;
   state.activeLesson = lessonId;
   saveState();
@@ -804,6 +824,7 @@ function getActiveRound() {
 
 function selectGame(gameId) {
   if (!MINI_GAMES.some(game => game.id === gameId)) return;
+  if (activeGameId !== gameId) playChime("select");
   activeGameId = gameId;
   selectedGameLines = [];
   currentGameResult = null;
@@ -898,6 +919,7 @@ function recordGameResult(correct, message) {
   state.gameStats.played += 1;
   if (correct) state.gameStats.wins += 1;
   currentGameResult = { correct, message };
+  playChime(correct ? "game" : "try");
   let earnedXp = 0;
   if (correct) {
     const today = todayKey();
@@ -911,7 +933,6 @@ function recordGameResult(correct, message) {
       state.xp += earnedXp;
       updateDailyStreak();
       state.lastSolvedDate = today;
-      playChime("pass");
     }
   }
   saveState();
@@ -1058,6 +1079,7 @@ function switchLanguage(language) {
 function selectChallenge(index) {
   const catalog = CHALLENGES[state.activeLanguage];
   if (index < 0 || index >= catalog.length) return;
+  if (state.activeIndex[state.activeLanguage] !== index) playChime("select");
   state.activeIndex[state.activeLanguage] = index;
   saveState();
   renderChallenge(true);
@@ -1135,6 +1157,7 @@ function runChallenge() {
       playChime("pass");
       completeChallenge(challenge);
     } else {
+      playChime("try");
       els.consoleStatus.textContent = "Try again";
       els.consoleStatus.className = "console-status fail";
       els.consoleOutput.className = "console-output";
@@ -1190,6 +1213,7 @@ function getLevelInfo(xp) {
 
 function toggleHint() {
   const open = els.hintButton.getAttribute("aria-expanded") !== "true";
+  playChime("select");
   els.hintButton.setAttribute("aria-expanded", String(open));
   els.hintContent.classList.toggle("open", open);
 }
@@ -1197,6 +1221,7 @@ function toggleHint() {
 function toggleSolutionReveal() {
   const revealed = els.revealSolution.getAttribute("aria-expanded") !== "true";
   const challenge = activeChallenge();
+  playChime("select");
   els.revealSolution.setAttribute("aria-expanded", String(revealed));
   els.revealSolution.textContent = revealed ? "Hide Solution" : "Reveal Solution";
   els.solutionReveal.hidden = !revealed;
@@ -1277,6 +1302,7 @@ function closeCustomize() {
 function changeSetting(setting, value) {
   if (setting === "soundEnabled") value = value === "true";
   if (setting === "accent" && !["graphite","blue","sage","amber","coral","plum"].includes(value)) return;
+  if (setting === "glassMode" && !["soft","balanced","liquid"].includes(value)) return;
   if (setting === "theme" && !["light","dark","system"].includes(value)) return;
   if (setting === "fontScale" && !["compact","default","comfortable"].includes(value)) return;
   if (setting === "layoutMode" && !["split","focus"].includes(value)) return;
@@ -1286,6 +1312,7 @@ function changeSetting(setting, value) {
   applyAppearance();
   renderSettings();
   if (setting === "layoutMode") els.practiceView.classList.toggle("focus-mode", value === "focus");
+  if (setting === "soundEnabled" && value) playChime("toggle");
   showToast("Preference updated");
 }
 
@@ -1359,26 +1386,50 @@ function playChime(kind) {
   if (!state.soundEnabled) return;
   try {
     audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(error => console.warn("Audio feedback unavailable.", error));
+    }
     const now = audioContext.currentTime;
-    const notes = kind === "run" ? [523.25] : [659.25, 783.99];
-    notes.forEach((frequency, index) => {
+    const sounds = {
+      navigation: { notes: [392, 523.25], type: "sine", spacing: 0.055, duration: 0.13, volume: 0.012 },
+      select: { notes: [587.33], type: "sine", spacing: 0, duration: 0.075, volume: 0.009 },
+      toggle: { notes: [523.25, 659.25], type: "sine", spacing: 0.045, duration: 0.1, volume: 0.01 },
+      run: { notes: [523.25], type: "sine", spacing: 0, duration: 0.09, volume: 0.008 },
+      pass: { notes: [659.25, 783.99], type: "sine", spacing: 0.08, duration: 0.16, volume: 0.025 },
+      game: { notes: [440, 554.37], type: "triangle", spacing: 0.065, duration: 0.12, volume: 0.014 },
+      try: { notes: [392, 349.23], type: "sine", spacing: 0.065, duration: 0.11, volume: 0.009 }
+    };
+    const sound = sounds[kind] || sounds.select;
+    visualizeSound();
+    sound.notes.forEach((frequency, index) => {
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      oscillator.type = "sine";
+      oscillator.type = sound.type;
       oscillator.frequency.value = frequency;
-      const start = now + index * 0.08;
-      const duration = kind === "run" ? 0.09 : 0.16;
-      const volume = kind === "run" ? 0.008 : 0.025;
+      const start = now + index * sound.spacing;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      gain.gain.exponentialRampToValueAtTime(sound.volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + sound.duration);
       oscillator.connect(gain).connect(audioContext.destination);
       oscillator.start(start);
-      oscillator.stop(start + duration + 0.02);
+      oscillator.stop(start + sound.duration + 0.02);
     });
   } catch (error) {
     if (error.name !== "NotAllowedError" && error.name !== "InvalidStateError") console.warn("Audio feedback unavailable.", error);
   }
+}
+
+let soundVisualizerTimer = null;
+function visualizeSound() {
+  els.soundVisualizer.hidden = false;
+  els.soundVisualizer.classList.remove("playing");
+  void els.soundVisualizer.offsetWidth;
+  els.soundVisualizer.classList.add("playing");
+  clearTimeout(soundVisualizerTimer);
+  soundVisualizerTimer = setTimeout(() => {
+    els.soundVisualizer.classList.remove("playing");
+    els.soundVisualizer.hidden = true;
+  }, 720);
 }
 
 function pass(output, message) { return { success: true, output, message }; }
