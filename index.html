@@ -97,14 +97,34 @@
       </section>
 
       <section class="page-view learn-view" id="learnView" aria-labelledby="learnTitle" hidden>
-        <header class="page-heading">
-          <span class="eyebrow"><span class="live-dot"></span> The beginner's path</span>
-          <h1 id="learnTitle">Learn at your own pace.</h1>
-          <p>Four friendly levels take you from your first line of code to making small programs of your own. No experience needed.</p>
+        <header class="course-hero surface-card">
+          <div class="course-hero-copy">
+            <span class="eyebrow"><span class="live-dot"></span> YOUR BEGINNER'S PATH</span>
+            <h1 id="learnTitle">Little steps.<br /><span>Real skills.</span></h1>
+            <p>Four friendly chapters take you from your first line of code to making small programs of your own. No experience needed.</p>
+            <div class="course-hero-footer">
+              <span class="course-hero-stat"><strong>12</strong> short lessons</span>
+              <span class="course-hero-stat"><strong>4</strong> gentle levels</span>
+              <button type="button" class="course-hero-cta" id="courseContinueButton">Continue learning <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
+          <div class="course-hero-art" aria-hidden="true">
+            <div class="course-orbit course-orbit-one"></div>
+            <div class="course-orbit course-orbit-two"></div>
+            <span class="course-sparkle sparkle-one">✦</span>
+            <span class="course-sparkle sparkle-two">✧</span>
+            <div class="course-preview-card">
+              <span class="course-preview-label">YOUR NEXT STEP</span>
+              <span class="course-preview-node">01</span>
+              <strong>Code foundations</strong>
+              <span class="course-preview-line"><i></i><i></i><i></i></span>
+            </div>
+          </div>
         </header>
         <div class="course-progress-card surface-card">
-          <div class="course-progress-copy"><span class="eyebrow">Your course progress</span><strong id="courseProgressText">0 of 12 lessons complete</strong></div>
-          <div class="course-progress-track"><span id="courseProgressFill"></span></div>
+          <span class="course-progress-icon" aria-hidden="true">✦</span>
+          <div class="course-progress-copy"><span class="eyebrow">YOUR MOMENTUM</span><strong id="courseProgressText">0 of 12 lessons complete</strong></div>
+          <div class="course-progress-track" id="courseProgressTrack" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="courseProgressFill"></span></div>
           <span class="course-progress-percent" id="courseProgressPercent">0%</span>
         </div>
         <div class="course-layout">
@@ -270,76 +290,98 @@
 
     <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
     <section class="customize-popover" id="customizePopover" role="dialog" aria-modal="false" aria-labelledby="customizeTitle" aria-hidden="true">
-      <header class="popover-header">
-        <h2 id="customizeTitle">Appearance &amp; Feel</h2>
+      <header class="customize-header">
+        <div>
+          <span class="eyebrow">YOUR PERSONAL STUDIO</span>
+          <h2 id="customizeTitle">Make it yours.</h2>
+          <p>Shape a space that feels like yours. Changes save automatically.</p>
+        </div>
         <button type="button" class="icon-button small" id="closeCustomize" aria-label="Close customization">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
         </button>
       </header>
+      <div class="appearance-preview" aria-label="Live appearance preview">
+        <div class="preview-window">
+          <div class="preview-window-bar"><span class="preview-dots"><i></i><i></i><i></i></span><span>YOUR WORKSPACE</span><span class="preview-live-dot"></span></div>
+          <div class="preview-window-body"><span class="preview-sidebar"><i></i><i></i><i></i></span><span class="preview-code-lines"><i></i><i></i><i></i><i></i></span><span class="preview-pass">✓</span></div>
+        </div>
+        <div class="preview-caption"><span><strong>Live preview</strong><small>Updates as you explore</small></span><span class="preview-accent-dot" id="previewAccentDot"></span></div>
+      </div>
       <div class="settings-scroll">
-        <fieldset class="setting-group">
-          <legend>Appearance</legend>
-          <div class="segmented setting-segment" data-setting="theme">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="light">Light</button>
-            <button type="button" class="segmented-button" data-value="dark">Dark</button>
-            <button type="button" class="segmented-button" data-value="system">System</button>
-          </div>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Accent</legend>
-          <div class="accent-swatches" id="accentSwatches">
-            <button type="button" class="accent-swatch" data-accent="graphite" aria-label="Graphite" title="Graphite"></button>
-            <button type="button" class="accent-swatch" data-accent="blue" aria-label="Blue" title="Blue"></button>
-            <button type="button" class="accent-swatch" data-accent="sage" aria-label="Sage" title="Sage"></button>
-            <button type="button" class="accent-swatch" data-accent="amber" aria-label="Amber" title="Amber"></button>
-            <button type="button" class="accent-swatch" data-accent="coral" aria-label="Coral" title="Coral"></button>
-            <button type="button" class="accent-swatch" data-accent="plum" aria-label="Plum" title="Plum"></button>
-          </div>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Glass</legend>
-          <div class="segmented setting-segment three" data-setting="glassMode">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="soft">Subtle</button>
-            <button type="button" class="segmented-button" data-value="balanced">Balanced</button>
-            <button type="button" class="segmented-button" data-value="liquid">Liquid</button>
-          </div>
-          <p class="setting-caption">Tune the surface blur and translucency.</p>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Text scale</legend>
-          <div class="segmented setting-segment three" data-setting="fontScale">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="compact">Compact</button>
-            <button type="button" class="segmented-button" data-value="default">Default</button>
-            <button type="button" class="segmented-button" data-value="comfortable">Comfortable</button>
-          </div>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Layout</legend>
-          <div class="segmented setting-segment" data-setting="layoutMode">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="split">Split View</button>
-            <button type="button" class="segmented-button" data-value="focus">Focus Editor</button>
-          </div>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Motion</legend>
-          <div class="segmented setting-segment" data-setting="motionMode">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="fluid">Fluid</button>
-            <button type="button" class="segmented-button" data-value="reduced">Reduced</button>
-          </div>
-        </fieldset>
-        <fieldset class="setting-group">
-          <legend>Sound</legend>
-          <div class="segmented setting-segment" data-setting="soundEnabled">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-button" data-value="false">Off</button>
-            <button type="button" class="segmented-button" data-value="true">Soft sounds</button>
-          </div>
-        </fieldset>
+        <section class="customize-section">
+          <div class="customize-section-heading"><span>01</span><div><h3>Appearance</h3><p>Set the tone of your studio.</p></div></div>
+          <fieldset class="setting-group">
+            <legend>Light, dark, or system</legend>
+            <div class="setting-segment theme-options" data-setting="theme">
+              <button type="button" class="segmented-button theme-option" data-value="light"><span class="theme-glyph theme-glyph-light"></span><strong>Light</strong></button>
+              <button type="button" class="segmented-button theme-option" data-value="dark"><span class="theme-glyph theme-glyph-dark"></span><strong>Dark</strong></button>
+              <button type="button" class="segmented-button theme-option" data-value="system"><span class="theme-glyph theme-glyph-system"></span><strong>System</strong></button>
+            </div>
+          </fieldset>
+          <fieldset class="setting-group">
+            <legend>Accent color</legend>
+            <div class="accent-swatches" id="accentSwatches">
+              <button type="button" class="accent-swatch" data-accent="graphite" aria-label="Graphite" title="Graphite"></button>
+              <button type="button" class="accent-swatch" data-accent="blue" aria-label="Blue" title="Blue"></button>
+              <button type="button" class="accent-swatch" data-accent="sage" aria-label="Sage" title="Sage"></button>
+              <button type="button" class="accent-swatch" data-accent="amber" aria-label="Amber" title="Amber"></button>
+              <button type="button" class="accent-swatch" data-accent="coral" aria-label="Coral" title="Coral"></button>
+              <button type="button" class="accent-swatch" data-accent="plum" aria-label="Plum" title="Plum"></button>
+              <label class="accent-custom" for="customAccentPicker" title="Choose any accent color">
+                <input type="color" id="customAccentPicker" aria-label="Choose a custom accent color" />
+                <span aria-hidden="true">＋</span>
+              </label>
+            </div>
+            <p class="setting-caption">Or choose any color you like.</p>
+          </fieldset>
+          <fieldset class="setting-group">
+            <legend>Glass finish</legend>
+            <div class="setting-segment glass-options" data-setting="glassMode">
+              <button type="button" class="segmented-button glass-option" data-value="soft"><span class="glass-sample glass-sample-soft"></span><strong>Soft</strong><small>Quiet &amp; clear</small></button>
+              <button type="button" class="segmented-button glass-option" data-value="balanced"><span class="glass-sample glass-sample-balanced"></span><strong>Balanced</strong><small>A little glow</small></button>
+              <button type="button" class="segmented-button glass-option" data-value="liquid"><span class="glass-sample glass-sample-liquid"></span><strong>Liquid</strong><small>More depth</small></button>
+            </div>
+          </fieldset>
+        </section>
+        <section class="customize-section">
+          <div class="customize-section-heading"><span>02</span><div><h3>Workspace</h3><p>Make the details comfortable.</p></div></div>
+          <fieldset class="setting-group">
+            <legend>Text size</legend>
+            <div class="segmented setting-segment option-segment three" data-setting="fontScale">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" class="segmented-button" data-value="compact">Compact</button>
+              <button type="button" class="segmented-button" data-value="default">Default</button>
+              <button type="button" class="segmented-button" data-value="comfortable">Comfortable</button>
+            </div>
+          </fieldset>
+          <fieldset class="setting-group">
+            <legend>Practice layout</legend>
+            <div class="segmented setting-segment option-segment" data-setting="layoutMode">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" class="segmented-button" data-value="split">Split view</button>
+              <button type="button" class="segmented-button" data-value="focus">Focus editor</button>
+            </div>
+          </fieldset>
+        </section>
+        <section class="customize-section">
+          <div class="customize-section-heading"><span>03</span><div><h3>Motion &amp; sound</h3><p>Keep things as lively as you like.</p></div></div>
+          <fieldset class="setting-group">
+            <legend>Animation</legend>
+            <div class="segmented setting-segment option-segment" data-setting="motionMode">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" class="segmented-button" data-value="fluid">Fluid</button>
+              <button type="button" class="segmented-button" data-value="reduced">Reduced</button>
+            </div>
+          </fieldset>
+          <fieldset class="setting-group">
+            <legend>Feedback sounds</legend>
+            <div class="segmented setting-segment option-segment" data-setting="soundEnabled">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" class="segmented-button" data-value="false">Off</button>
+              <button type="button" class="segmented-button" data-value="true">Soft sounds</button>
+            </div>
+          </fieldset>
+        </section>
         <div class="reset-setting">
           <div><strong>Reset progress</strong><span>Clear XP, streak, and saved drafts</span></div>
           <button type="button" class="destructive-button" id="resetProgress">Reset</button>
