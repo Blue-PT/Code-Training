@@ -215,6 +215,36 @@ const ADDITIONAL_LANGUAGE_INFO = [
     hello: 'print("Hello, Swift!")', helloOutput: "Hello, Swift!", helloTokens: ['print("Hello, Swift!")'],
     variable: 'let name = "Swift"\nprint("Hi, \\(name)!")', variableOutput: "Hi, Swift!", variableTokens: ['let name = "Swift"', 'print("Hi, \\(name)!")'],
     examples: { hello: 'print("Hello!")', variable: 'let score = 10\nprint(score)', condition: 'if score >= 10 {\n  print("Great!")\n}', loop: 'for i in 1...3 {\n  print(i)\n}', function: 'func double(_ n: Int) -> Int {\n  n * 2\n}', collection: 'let colors = ["rose", "sage"]' }
+  },
+  {
+    id: "kotlin", name: "Kotlin", extension: "kt", icon: "Kt", color: "kotlin", description: "A modern, expressive language for Android and beyond.",
+    hello: 'fun main() {\n  println("Hello, Kotlin!")\n}', helloOutput: "Hello, Kotlin!", helloTokens: ["fun main()", 'println("Hello, Kotlin!")'],
+    variable: 'fun main() {\n  val name = "Kotlin"\n  println("Hi, $name!")\n}', variableOutput: "Hi, Kotlin!", variableTokens: ['val name = "Kotlin"', 'println("Hi, $name!")'],
+    examples: { hello: 'println("Hello!")', variable: 'val score = 10\nprintln(score)', condition: 'if (score >= 10) {\n  println("Great!")\n}', loop: 'for (i in 1..3) {\n  println(i)\n}', function: 'fun double(n: Int): Int {\n  return n * 2\n}', collection: 'val colors = listOf("rose", "sage")' }
+  },
+  {
+    id: "sql", name: "SQL", extension: "sql", icon: "SQL", color: "sql", description: "Ask questions of data and find exactly the rows you need.",
+    hello: "SELECT 'Hello, SQL!' AS greeting;", helloOutput: "Hello, SQL!", helloTokens: ["SELECT 'Hello, SQL!' AS greeting"],
+    variable: "WITH learner AS (SELECT 'SQL' AS name)\nSELECT 'Hi, ' || name || '!' AS greeting FROM learner;", variableOutput: "Hi, SQL!", variableTokens: ["SELECT 'SQL' AS name", "'Hi, ' || name || '!'"],
+    examples: { hello: "SELECT 'Hello!' AS greeting;", variable: "SELECT 10 AS score;", condition: "SELECT name FROM learners\nWHERE score >= 10;", loop: "SELECT name FROM learners\nORDER BY name;", function: "SELECT name, score * 2 AS double_score\nFROM learners;", collection: "SELECT name FROM learners\nWHERE color IN ('rose', 'sage');" }
+  },
+  {
+    id: "bash", name: "Bash", extension: "sh", icon: "$_", color: "bash", description: "Give your computer friendly little instructions from the command line.",
+    hello: 'echo "Hello, Bash!"', helloOutput: "Hello, Bash!", helloTokens: ['echo "Hello, Bash!"'],
+    variable: 'name="Bash"\necho "Hi, $name!"', variableOutput: "Hi, Bash!", variableTokens: ['name="Bash"', 'echo "Hi, $name!"'],
+    examples: { hello: 'echo "Hello!"', variable: 'score=10\necho "$score"', condition: 'if [ "$score" -ge 10 ]; then\n  echo "Great!"\nfi', loop: 'for i in 1 2 3; do\n  echo "$i"\ndone', function: 'double() {\n  echo "$(( $1 * 2 ))"\n}', collection: 'colors=("rose" "sage")' }
+  },
+  {
+    id: "dart", name: "Dart", extension: "dart", icon: "Da", color: "dart", description: "A cheerful, approachable language for apps and creative ideas.",
+    hello: 'void main() {\n  print("Hello, Dart!");\n}', helloOutput: "Hello, Dart!", helloTokens: ["void main()", 'print("Hello, Dart!")'],
+    variable: 'void main() {\n  final name = "Dart";\n  print("Hi, $name!");\n}', variableOutput: "Hi, Dart!", variableTokens: ['final name = "Dart"', 'print("Hi, $name!")'],
+    examples: { hello: 'print("Hello!");', variable: 'final score = 10;\nprint(score);', condition: 'if (score >= 10) {\n  print("Great!");\n}', loop: 'for (var i = 1; i <= 3; i++) {\n  print(i);\n}', function: 'int doubleIt(int n) {\n  return n * 2;\n}', collection: 'final colors = ["rose", "sage"];' }
+  },
+  {
+    id: "r", name: "R", extension: "R", icon: "R", color: "r", description: "Explore data, patterns, and little discoveries with a language made for analysis.",
+    hello: 'cat("Hello, R!\\n")', helloOutput: "Hello, R!", helloTokens: ['cat("Hello, R!'],
+    variable: 'name <- "R"\ncat("Hi,", name, "!")', variableOutput: "Hi, R!", variableTokens: ['name <- "R"', 'cat("Hi,", name'],
+    examples: { hello: 'cat("Hello!")', variable: 'score <- 10\nprint(score)', condition: 'if (score >= 10) {\n  print("Great!")\n}', loop: 'for (i in 1:3) {\n  print(i)\n}', function: 'double <- function(n) {\n  n * 2\n}', collection: 'colors <- c("rose", "sage")' }
   }
 ];
 
@@ -289,6 +319,51 @@ const COURSE_LEVELS = [
   }
 ];
 
+const MINI_GAMES = [
+  {
+    id: "output-oracle", icon: "◉", title: "Output Oracle", kind: "choice", color: "mint",
+    short: "Read a tiny program and predict what it prints.",
+    intro: "Read the code, trust your instincts, and pick the output.",
+    rounds: [
+      { prompt: "What does this little program print?", code: "const stars = 2 + 3;\nconsole.log(stars);", choices: [{ id: "five", text: "5", correct: true }, { id: "23", text: "23" }, { id: "stars", text: "stars" }] },
+      { prompt: "What does the loop say?", code: "for (let i = 1; i < 3; i++) {\n  console.log(i);\n}", choices: [{ id: "12", text: "1, then 2", correct: true }, { id: "123", text: "1, then 2, then 3" }, { id: "2", text: "Only 2" }] },
+      { prompt: "What is inside the greeting?", code: 'const name = "Mika";\nconsole.log(`Hi, ${name}!`);', choices: [{ id: "mika", text: "Hi, Mika!", correct: true }, { id: "name", text: "Hi, name!" }, { id: "empty", text: "Hi!" }] }
+    ]
+  },
+  {
+    id: "bug-buddy", icon: "⌁", title: "Bug Buddy", kind: "choice", color: "peach",
+    short: "Find the tiny typo keeping this code from working.",
+    intro: "Every programmer meets bugs. Spot this one and give the code a hand.",
+    rounds: [
+      { prompt: "Which line fixes this Python condition?", code: "score = 10\nif score = 10:\n  print('Perfect!')", choices: [{ id: "equals", text: "if score == 10:", correct: true }, { id: "triple", text: "if score === 10:" }, { id: "colon", text: "if score = 10 then" }] },
+      { prompt: "Which change makes this JavaScript function return a value?", code: "function double(n) {\n  n * 2;\n}", choices: [{ id: "return", text: "Add `return` before n * 2", correct: true }, { id: "print", text: "Replace n with print(n)" }, { id: "close", text: "Remove the function braces" }] },
+      { prompt: "Aha! What is missing from this Lua loop?", code: "for i = 1, 3 do\n  print(i)\n-- loop ends here", choices: [{ id: "end", text: "Add `end` after the loop body", correct: true }, { id: "semicolon", text: "Add a semicolon after do" }, { id: "let", text: "Declare i with let" }] }
+    ]
+  },
+  {
+    id: "code-jumble", icon: "⇅", title: "Code Jumble", kind: "order", color: "lavender",
+    short: "Put a few mixed-up lines back in a sensible order.",
+    intro: "The lines got shuffled. Put them back together to make the program work.",
+    rounds: [
+      { prompt: "Make the JavaScript double each number, then show the result.", lines: [
+        { id: "show", text: "console.log(doubled);" },
+        { id: "make", text: "const doubled = numbers.map(n => n * 2);" },
+        { id: "source", text: "const numbers = [1, 2, 3];" }
+      ], solution: ["source", "make", "show"] },
+      { prompt: "Set a name, then greet it in Python.", lines: [
+        { id: "greet", text: 'print(f"Hello, {name}!")' },
+        { id: "name", text: 'name = "Ari"' }
+      ], solution: ["name", "greet"] },
+      { prompt: "Define a function before calling it in JavaScript.", lines: [
+        { id: "call", text: "console.log(double(4));" },
+        { id: "body", text: "  return n * 2;" },
+        { id: "signature", text: "function double(n) {" },
+        { id: "close", text: "}" }
+      ], solution: ["signature", "body", "close", "call"] }
+    ]
+  }
+];
+
 const DEFAULT_STATE = {
   xp: 0,
   level: 1,
@@ -300,6 +375,7 @@ const DEFAULT_STATE = {
   activeIndex: Object.fromEntries(LANGUAGE_INFO.map(language => [language.id, 0])),
   drafts: {},
   completedLessons: {},
+  gameStats: { played: 0, wins: 0, rewardDate: "", rewardedToday: {} },
   activeLesson: "hello",
   theme: "light",
   accent: "graphite",
@@ -314,6 +390,10 @@ let runTimeout = null;
 let resetConfirmTimer = null;
 let currentView = "homeView";
 let activeLesson = "hello";
+let activeGameId = "output-oracle";
+let gameRoundIndexes = Object.fromEntries(MINI_GAMES.map(game => [game.id, 0]));
+let selectedGameLines = [];
+let currentGameResult = null;
 
 const els = {};
 
@@ -341,7 +421,8 @@ function cacheElements() {
     "languageView","progressView","practiceView","courseModules","lessonPanel","courseProgressText","mobileNavSelect",
     "courseProgressFill","courseProgressPercent","languageGrid","languageSearch","homeProgressTitle",
     "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
-    "progressNextTitle","progressNextText","completedChallengeList"
+    "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
+    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -385,6 +466,12 @@ function migrateAndApplyState() {
   if (!COURSE_LEVELS.some(level => level.lessons.some(lesson => lesson.id === state.activeLesson))) state.activeLesson = "hello";
   activeLesson = state.activeLesson;
   state.completedLessons = state.completedLessons && typeof state.completedLessons === "object" ? state.completedLessons : {};
+  state.gameStats = {
+    played: Number.isInteger(state.gameStats?.played) ? state.gameStats.played : 0,
+    wins: Number.isInteger(state.gameStats?.wins) ? state.gameStats.wins : 0,
+    rewardDate: typeof state.gameStats?.rewardDate === "string" ? state.gameStats.rewardDate : "",
+    rewardedToday: state.gameStats?.rewardedToday && typeof state.gameStats.rewardedToday === "object" ? state.gameStats.rewardedToday : {}
+  };
   applyAppearance();
   updateDailyStreak();
   saveState();
@@ -419,6 +506,11 @@ function bindEvents() {
     if (!button) return;
     selectLesson(button.dataset.lessonId);
   });
+  els.arcadeGameList.addEventListener("click", event => {
+    const button = event.target.closest("[data-game-id]");
+    if (button) selectGame(button.dataset.gameId);
+  });
+  els.arcadeGamePanel.addEventListener("click", handleGamePanelClick);
   els.lessonPanel.addEventListener("click", event => {
     if (event.target.closest("[data-complete-lesson]")) completeLesson();
     if (event.target.closest("[data-practice-lesson]")) navigateTo("practiceView");
@@ -502,11 +594,12 @@ function renderAll() {
   renderCourse();
   renderLanguageCards();
   renderProgressPage();
+  renderArcade();
   updateRunShortcut();
 }
 
 function isKnownView(view) {
-  return ["homeView", "learnView", "languageView", "progressView", "practiceView"].includes(view);
+  return ["homeView", "learnView", "languageView", "progressView", "practiceView", "arcadeView"].includes(view);
 }
 
 function navigateTo(view, { updateHistory = true } = {}) {
@@ -531,6 +624,7 @@ function navigateTo(view, { updateHistory = true } = {}) {
   if (view === "languageView") renderLanguageCards();
   if (view === "progressView") renderProgressPage();
   if (view === "homeView") renderHome();
+  if (view === "arcadeView") renderArcade();
   window.scrollTo({ top: 0, behavior: state.motionMode === "reduced" ? "instant" : "smooth" });
 }
 
@@ -684,6 +778,146 @@ function renderProgressPage() {
   els.completedChallengeList.innerHTML = completed.length
     ? completed.map(({ challenge, language }) => `<div class="completed-row"><span class="completed-check">✓</span><span><strong>${escapeHTML(challenge.title)}</strong><small>${escapeHTML(language.name)}</small></span><b>+${challenge.xp} XP</b></div>`).join("")
     : `<p class="empty-progress">Your completed challenges will find a home here. Pick a language and start with a tiny win.</p>`;
+}
+
+function renderArcade() {
+  els.arcadeWinCount.textContent = state.gameStats.wins;
+  els.arcadePlayCount.textContent = state.gameStats.played;
+  els.arcadeGameList.innerHTML = MINI_GAMES.map(game => `
+    <button type="button" class="arcade-game-choice ${game.color}${activeGameId === game.id ? " active" : ""}" data-game-id="${game.id}" aria-pressed="${activeGameId === game.id}">
+      <span class="arcade-game-icon">${game.icon}</span>
+      <span class="arcade-game-copy"><strong>${escapeHTML(game.title)}</strong><small>${escapeHTML(game.short)}</small></span>
+      <span class="arcade-game-arrow">→</span>
+    </button>`).join("");
+  renderArcadeGame();
+}
+
+function getActiveGame() {
+  return MINI_GAMES.find(game => game.id === activeGameId) || MINI_GAMES[0];
+}
+
+function getActiveRound() {
+  const game = getActiveGame();
+  const index = gameRoundIndexes[game.id] || 0;
+  return { game, round: game.rounds[index % game.rounds.length], number: index % game.rounds.length + 1 };
+}
+
+function selectGame(gameId) {
+  if (!MINI_GAMES.some(game => game.id === gameId)) return;
+  activeGameId = gameId;
+  selectedGameLines = [];
+  currentGameResult = null;
+  renderArcade();
+}
+
+function renderArcadeGame() {
+  const { game, round, number } = getActiveRound();
+  const cardBody = game.kind === "choice"
+    ? renderChoiceRound(game, round)
+    : renderOrderRound(game, round);
+  els.arcadeGamePanel.innerHTML = `<div class="game-stage ${game.color}">
+    <header class="game-stage-header">
+      <div><span class="eyebrow">${escapeHTML(game.title)}</span><h2>${game.kind === "order" ? "Put it back together." : "Trust your code instincts."}</h2></div>
+      <span class="round-count">ROUND ${number} / ${game.rounds.length}</span>
+    </header>
+    <p class="game-instructions">${escapeHTML(round.prompt)}</p>
+    ${cardBody}
+  </div>`;
+}
+
+function renderChoiceRound(game, round) {
+  const options = round.choices.map(option => `
+    <button type="button" class="answer-choice${currentGameResult && option.correct ? " answer-correct" : ""}" data-answer-id="${option.id}" ${currentGameResult ? "disabled" : ""}>
+      <span class="answer-radio">${currentGameResult && option.correct ? "✓" : ""}</span><span>${escapeHTML(option.text)}</span>
+    </button>`).join("");
+  return `<pre class="game-code-sample"><code>${escapeHTML(round.code)}</code><span class="game-file-tag">${game.id === "bug-buddy" ? "code-review" : "tiny-program"}</span></pre>
+    ${currentGameResult
+      ? `<div class="game-result ${currentGameResult.correct ? "good" : "try-again"}"><span>${currentGameResult.correct ? "✦" : "↺"}</span><div><strong>${currentGameResult.correct ? "You got it!" : "Close — now you know."}</strong><p>${escapeHTML(currentGameResult.message)}</p></div></div><button type="button" class="primary-action game-next-button" data-next-round>Next little round <span>→</span></button>`
+      : `<div class="answer-list">${options}</div>`}`;
+}
+
+function renderOrderRound(game, round) {
+  const lineChoices = round.lines.map(line => {
+    const position = selectedGameLines.indexOf(line.id);
+    return `<button type="button" class="order-line${position >= 0 ? " chosen" : ""}" data-line-id="${line.id}" ${currentGameResult ? "disabled" : ""}>
+      <span class="order-number">${position >= 0 ? position + 1 : "+"}</span><code>${escapeHTML(line.text)}</code>
+    </button>`;
+  }).join("");
+  const chosen = selectedGameLines.map((lineId, index) => {
+    const line = round.lines.find(item => item.id === lineId);
+    return `<span class="chosen-line"><i>${index + 1}</i><code>${escapeHTML(line?.text || "")}</code></span>`;
+  }).join("");
+  const controls = currentGameResult
+    ? `<div class="game-result ${currentGameResult.correct ? "good" : "try-again"}"><span>${currentGameResult.correct ? "✦" : "↺"}</span><div><strong>${currentGameResult.correct ? "Nice sequence!" : "A little shuffle remains."}</strong><p>${escapeHTML(currentGameResult.message)}</p></div></div><button type="button" class="primary-action game-next-button" data-next-round>Next little round <span>→</span></button>`
+    : `<div class="order-actions"><button type="button" class="secondary-action" data-clear-order>Clear order</button><button type="button" class="primary-action" data-check-order ${selectedGameLines.length !== round.lines.length ? "disabled" : ""}>Check my order <span>→</span></button></div>`;
+  return `<div class="order-board"><div class="order-column"><span class="order-label">MIXED-UP LINES</span><div class="order-options">${lineChoices}</div></div>
+    <div class="order-column chosen-column"><span class="order-label">YOUR PROGRAM</span><div class="chosen-lines">${chosen || `<span class="order-empty">Tap the lines in order…</span>`}</div></div></div>${controls}`;
+}
+
+function handleGamePanelClick(event) {
+  const answer = event.target.closest("[data-answer-id]");
+  if (answer && !currentGameResult) {
+    const { round } = getActiveRound();
+    const chosen = round.choices.find(option => option.id === answer.dataset.answerId);
+    if (chosen) recordGameResult(Boolean(chosen.correct), chosen.correct
+      ? "Spot on. Reading code line by line is a superpower."
+      : `The right answer was “${round.choices.find(option => option.correct).text}”. Give it another go.`);
+    return;
+  }
+  const line = event.target.closest("[data-line-id]");
+  if (line && !currentGameResult) {
+    const lineIndex = selectedGameLines.indexOf(line.dataset.lineId);
+    if (lineIndex >= 0) selectedGameLines.splice(lineIndex, 1);
+    else selectedGameLines.push(line.dataset.lineId);
+    renderArcadeGame();
+    return;
+  }
+  if (event.target.closest("[data-clear-order]")) {
+    selectedGameLines = [];
+    renderArcadeGame();
+    return;
+  }
+  if (event.target.closest("[data-check-order]") && !currentGameResult) {
+    const { round } = getActiveRound();
+    if (selectedGameLines.length !== round.solution.length) return;
+    const correct = selectedGameLines.every((lineId, index) => lineId === round.solution[index]);
+    recordGameResult(correct, correct
+      ? "Everything is in the right place. The program can run!"
+      : "Programs read from top to bottom. Put values in place before using them.");
+    return;
+  }
+  if (event.target.closest("[data-next-round]")) {
+    gameRoundIndexes[activeGameId] = (gameRoundIndexes[activeGameId] || 0) + 1;
+    selectedGameLines = [];
+    currentGameResult = null;
+    renderArcadeGame();
+  }
+}
+
+function recordGameResult(correct, message) {
+  state.gameStats.played += 1;
+  if (correct) state.gameStats.wins += 1;
+  currentGameResult = { correct, message };
+  let earnedXp = 0;
+  if (correct) {
+    const today = todayKey();
+    if (state.gameStats.rewardDate !== today) {
+      state.gameStats.rewardDate = today;
+      state.gameStats.rewardedToday = {};
+    }
+    if (!state.gameStats.rewardedToday[activeGameId]) {
+      state.gameStats.rewardedToday[activeGameId] = true;
+      earnedXp = 5;
+      state.xp += earnedXp;
+      updateDailyStreak();
+      state.lastSolvedDate = today;
+      playChime("pass");
+    }
+  }
+  saveState();
+  renderArcade();
+  renderProgress();
+  if (correct) showToast(earnedXp ? `Nice play · +${earnedXp} XP` : "Nice play · XP earned for today's round");
 }
 
 function activeChallenge() {
@@ -1161,7 +1395,8 @@ function hasCodeSnippets(code, snippets) {
 
 function getLanguageStarter(language) {
   if (language.id === "php") return "<?php\n// Write your solution here\n?>";
-  if (language.id === "ruby") return "# Write your solution here";
+  if (["ruby", "bash", "r"].includes(language.id)) return "# Write your solution here";
+  if (language.id === "sql") return "-- Write your solution here";
   return `// Write your ${language.name} solution here`;
 }
 
