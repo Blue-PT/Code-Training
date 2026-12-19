@@ -361,6 +361,38 @@ const MINI_GAMES = [
         { id: "close", text: "}" }
       ], solution: ["signature", "body", "close", "call"] }
     ]
+  },
+  {
+    id: "memory-match", icon: "⌘", title: "Memory Match", kind: "match", color: "blue",
+    short: "Flip the cards and pair code with what it does.",
+    intro: "A little memory game with a code-shaped twist.",
+    rounds: [
+      { prompt: "Match each tiny snippet to its job.", pairs: [
+        { id: "print", left: 'print("Hi")', right: "Show a message" },
+        { id: "add", left: "4 + 6", right: "Make the number 10" },
+        { id: "loop", left: "for i = 1, 3 do", right: "Repeat a block" }
+      ] },
+      { prompt: "Pair each JavaScript idea with its meaning.", pairs: [
+        { id: "array", left: "[2, 4, 6]", right: "A list of values" },
+        { id: "function", left: "function greet() {}", right: "A reusable action" },
+        { id: "string", left: '"hello"', right: "Text inside quotes" }
+      ] },
+      { prompt: "Find the Python pairs.", pairs: [
+        { id: "variable", left: "score = 10", right: "Give a value a name" },
+        { id: "condition", left: "if score > 5:", right: "Choose when code runs" },
+        { id: "return", left: "return total", right: "Send a result back" }
+      ] }
+    ]
+  },
+  {
+    id: "type-trail", icon: "⌨", title: "Type Trail", kind: "type", color: "sage",
+    short: "Write one small line of code to reach the next marker.",
+    intro: "A gentle typing trail: read the goal, then build the line yourself.",
+    rounds: [
+      { prompt: "Write a JavaScript line that prints the number 8.", target: "console.log(8);", language: "JavaScript" },
+      { prompt: 'Create a Python print line for the text "Hello, trail!"', target: 'print("Hello, trail!")', language: "Python" },
+      { prompt: "Write a JavaScript arrow function that doubles n.", target: "const double = n => n * 2;", language: "JavaScript" }
+    ]
   }
 ];
 
@@ -375,7 +407,7 @@ const DEFAULT_STATE = {
   activeIndex: Object.fromEntries(LANGUAGE_INFO.map(language => [language.id, 0])),
   drafts: {},
   completedLessons: {},
-  gameStats: { played: 0, wins: 0, rewardDate: "", rewardedToday: {} },
+  gameStats: { played: 0, wins: 0, streak: 0, bestStreak: 0, rewardDate: "", rewardedToday: {}, winsByGame: {}, roundIndexes: Object.fromEntries(MINI_GAMES.map(game => [game.id, 0])) },
   activeLesson: "hello",
   theme: "light",
   accent: "graphite",
@@ -395,9 +427,16 @@ let drawerCloseTimer = null;
 let currentView = "homeView";
 let activeLesson = "hello";
 let activeGameId = "output-oracle";
-let gameRoundIndexes = Object.fromEntries(MINI_GAMES.map(game => [game.id, 0]));
+let gameRoundIndexes = { ...state.gameStats.roundIndexes };
 let selectedGameLines = [];
 let currentGameResult = null;
+let roundAttempts = 0;
+let matchedPairs = new Set();
+let selectedMatchCard = null;
+let mismatchCards = [];
+let mismatchTimer = null;
+let typedGameDraft = "";
+let coachInitialized = false;
 
 const els = {};
 
@@ -426,8 +465,9 @@ function cacheElements() {
     "courseProgressFill","courseProgressPercent","languageGrid","languageSearch","homeProgressTitle",
     "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
     "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
-    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadePlayCount","soundVisualizer",
-    "courseContinueButton","courseProgressTrack","editorCard"
+    "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadeStreakCount","arcadeBestStreak","soundVisualizer",
+    "courseContinueButton","courseProgressTrack","editorCard","coachButton","coachBackdrop","coachPanel","closeCoach",
+    "coachContext","coachMessages","coachPrompts","coachForm","coachInput"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -475,11 +515,21 @@ function migrateAndApplyState() {
   activeLesson = state.activeLesson;
   state.completedLessons = state.completedLessons && typeof state.completedLessons === "object" ? state.completedLessons : {};
   state.gameStats = {
-    played: Number.isInteger(state.gameStats?.played) ? state.gameStats.played : 0,
-    wins: Number.isInteger(state.gameStats?.wins) ? state.gameStats.wins : 0,
+    played: Number.isSafeInteger(state.gameStats?.played) && state.gameStats.played >= 0 ? state.gameStats.played : 0,
+    wins: Number.isSafeInteger(state.gameStats?.wins) && state.gameStats.wins >= 0 ? state.gameStats.wins : 0,
+    streak: Number.isSafeInteger(state.gameStats?.streak) && state.gameStats.streak >= 0 ? state.gameStats.streak : 0,
+    bestStreak: Number.isSafeInteger(state.gameStats?.bestStreak) && state.gameStats.bestStreak >= 0 ? state.gameStats.bestStreak : 0,
     rewardDate: typeof state.gameStats?.rewardDate === "string" ? state.gameStats.rewardDate : "",
-    rewardedToday: state.gameStats?.rewardedToday && typeof state.gameStats.rewardedToday === "object" ? state.gameStats.rewardedToday : {}
+    rewardedToday: state.gameStats?.rewardedToday && typeof state.gameStats.rewardedToday === "object" && !Array.isArray(state.gameStats.rewardedToday) ? state.gameStats.rewardedToday : {},
+    winsByGame: state.gameStats?.winsByGame && typeof state.gameStats.winsByGame === "object" && !Array.isArray(state.gameStats.winsByGame) ? state.gameStats.winsByGame : {},
+    roundIndexes: state.gameStats?.roundIndexes && typeof state.gameStats.roundIndexes === "object" && !Array.isArray(state.gameStats.roundIndexes) ? state.gameStats.roundIndexes : {}
   };
+  state.gameStats.bestStreak = Math.max(state.gameStats.bestStreak, state.gameStats.streak);
+  for (const game of MINI_GAMES) {
+    if (!Number.isSafeInteger(state.gameStats.winsByGame[game.id]) || state.gameStats.winsByGame[game.id] < 0) state.gameStats.winsByGame[game.id] = 0;
+    if (!Number.isSafeInteger(state.gameStats.roundIndexes[game.id]) || state.gameStats.roundIndexes[game.id] < 0) state.gameStats.roundIndexes[game.id] = 0;
+  }
+  gameRoundIndexes = { ...state.gameStats.roundIndexes };
   applyAppearance();
   updateDailyStreak();
   saveState();
@@ -548,6 +598,30 @@ function bindEvents() {
     if (button) selectGame(button.dataset.gameId);
   });
   els.arcadeGamePanel.addEventListener("click", handleGamePanelClick);
+  els.arcadeGamePanel.addEventListener("input", event => {
+    if (event.target.id === "typeTrailInput") typedGameDraft = event.target.value;
+  });
+  els.coachButton.addEventListener("click", openCoach);
+  els.closeCoach.addEventListener("click", closeCoach);
+  els.coachBackdrop.addEventListener("click", closeCoach);
+  els.coachPrompts.addEventListener("click", event => {
+    const button = event.target.closest("[data-coach-prompt]");
+    if (button) sendCoachMessage(button.dataset.coachPrompt);
+  });
+  els.coachForm.addEventListener("submit", event => {
+    event.preventDefault();
+    sendCoachMessage(els.coachInput.value);
+  });
+  els.coachInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      els.coachForm.requestSubmit();
+    }
+  });
+  els.coachInput.addEventListener("input", () => {
+    els.coachInput.style.height = "auto";
+    els.coachInput.style.height = `${Math.min(els.coachInput.scrollHeight, 100)}px`;
+  });
   els.lessonPanel.addEventListener("click", event => {
     if (event.target.closest("[data-complete-lesson]")) completeLesson();
     if (event.target.closest("[data-practice-lesson]")) navigateTo("practiceView");
@@ -610,7 +684,20 @@ function bindEvents() {
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyAppearance);
   document.addEventListener("keydown", event => {
+    if (event.key === "Tab" && !els.coachPanel.hidden) {
+      const focusable = [...els.coachPanel.querySelectorAll("button:not(:disabled), textarea:not(:disabled)")];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
     if (event.key === "Escape") {
+      if (!els.coachPanel.hidden) closeCoach();
       closeDrawer();
       closeCustomize();
     }
@@ -843,12 +930,14 @@ function renderProgressPage() {
 
 function renderArcade() {
   els.arcadeWinCount.textContent = state.gameStats.wins;
-  els.arcadePlayCount.textContent = state.gameStats.played;
+  els.arcadeStreakCount.textContent = state.gameStats.streak;
+  els.arcadeBestStreak.textContent = state.gameStats.bestStreak;
   els.arcadeGameList.innerHTML = MINI_GAMES.map(game => `
     <button type="button" class="arcade-game-choice ${game.color}${activeGameId === game.id ? " active" : ""}" data-game-id="${game.id}" aria-pressed="${activeGameId === game.id}">
-      <span class="arcade-game-icon">${game.icon}</span>
+      <span class="arcade-game-icon" aria-hidden="true">${game.icon}</span>
       <span class="arcade-game-copy"><strong>${escapeHTML(game.title)}</strong><small>${escapeHTML(game.short)}</small></span>
-      <span class="arcade-game-arrow">→</span>
+      <span class="arcade-game-meta">${state.gameStats.winsByGame[game.id] || 0} cleared${state.gameStats.rewardDate === todayKey() && state.gameStats.rewardedToday[game.id] ? " · bonus earned" : " · +5 XP today"}</span>
+      <span class="arcade-game-arrow" aria-hidden="true">→</span>
     </button>`).join("");
   renderArcadeGame();
 }
@@ -863,38 +952,71 @@ function getActiveRound() {
   return { game, round: game.rounds[index % game.rounds.length], number: index % game.rounds.length + 1 };
 }
 
+function clearMatchTimer() {
+  clearTimeout(mismatchTimer);
+  mismatchTimer = null;
+}
+
+function resetGameRound() {
+  clearMatchTimer();
+  selectedGameLines = [];
+  currentGameResult = null;
+  roundAttempts = 0;
+  matchedPairs = new Set();
+  selectedMatchCard = null;
+  mismatchCards = [];
+  typedGameDraft = "";
+}
+
 function selectGame(gameId) {
   if (!MINI_GAMES.some(game => game.id === gameId)) return;
   if (activeGameId !== gameId) playChime("select");
   activeGameId = gameId;
-  selectedGameLines = [];
-  currentGameResult = null;
+  resetGameRound();
   renderArcade();
 }
 
 function renderArcadeGame() {
   const { game, round, number } = getActiveRound();
-  const cardBody = game.kind === "choice"
-    ? renderChoiceRound(game, round)
-    : renderOrderRound(game, round);
+  const cardBody = game.kind === "choice" ? renderChoiceRound(game, round)
+    : game.kind === "order" ? renderOrderRound(game, round)
+      : game.kind === "match" ? renderMemoryRound(round)
+        : renderTypeRound(round);
+  const titles = {
+    choice: "Read it. Trust your instincts.",
+    order: "Untangle the little program.",
+    match: "Flip, find, and make a match.",
+    type: "Write your way to the next marker."
+  };
+  const dots = game.rounds.map((_, index) => `<i class="${index < number ? "visited" : ""}${index === number - 1 ? " current" : ""}"></i>`).join("");
   els.arcadeGamePanel.innerHTML = `<div class="game-stage ${game.color}">
     <header class="game-stage-header">
-      <div><span class="eyebrow">${escapeHTML(game.title)}</span><h2>${game.kind === "order" ? "Put it back together." : "Trust your code instincts."}</h2></div>
-      <span class="round-count">ROUND ${number} / ${game.rounds.length}</span>
+      <div><span class="eyebrow">${escapeHTML(game.title)}</span><h2>${titles[game.kind]}</h2></div>
+      <span class="round-count"><span>ROUND ${number} / ${game.rounds.length}</span><span class="round-dots" aria-hidden="true">${dots}</span></span>
     </header>
     <p class="game-instructions">${escapeHTML(round.prompt)}</p>
     ${cardBody}
   </div>`;
 }
 
+function renderRoundFeedback(successTitle, retryTitle) {
+  if (!currentGameResult) return "";
+  const result = currentGameResult;
+  const title = result.correct ? successTitle : retryTitle;
+  const actions = result.correct
+    ? `<button type="button" class="primary-action game-next-button" data-next-round>Next little round <span>→</span></button>`
+    : `<div class="game-result-actions"><button type="button" class="primary-action game-next-button" data-retry-round>Try again <span>↻</span></button><button type="button" class="secondary-action game-skip-button" data-next-round>Skip this round</button></div>`;
+  return `<div class="game-result ${result.correct ? "good" : "try-again"}" role="status"><span>${result.correct ? "✦" : "↺"}</span><div><strong>${title}</strong><p>${escapeHTML(result.message)}</p></div></div>${actions}`;
+}
+
 function renderChoiceRound(game, round) {
   const options = round.choices.map(option => `
-    <button type="button" class="answer-choice${currentGameResult && option.correct ? " answer-correct" : ""}" data-answer-id="${option.id}" ${currentGameResult ? "disabled" : ""}>
-      <span class="answer-radio">${currentGameResult && option.correct ? "✓" : ""}</span><span>${escapeHTML(option.text)}</span>
+    <button type="button" class="answer-choice${currentGameResult?.correct && option.correct ? " answer-correct" : ""}${currentGameResult?.choiceId === option.id && !currentGameResult.correct ? " answer-wrong" : ""}" data-answer-id="${option.id}" ${currentGameResult ? "disabled" : ""}>
+      <span class="answer-radio">${currentGameResult?.correct && option.correct ? "✓" : currentGameResult?.choiceId === option.id ? "×" : ""}</span><span>${escapeHTML(option.text)}</span>
     </button>`).join("");
   return `<pre class="game-code-sample"><code>${escapeHTML(round.code)}</code><span class="game-file-tag">${game.id === "bug-buddy" ? "code-review" : "tiny-program"}</span></pre>
     ${currentGameResult
-      ? `<div class="game-result ${currentGameResult.correct ? "good" : "try-again"}"><span>${currentGameResult.correct ? "✦" : "↺"}</span><div><strong>${currentGameResult.correct ? "You got it!" : "Close — now you know."}</strong><p>${escapeHTML(currentGameResult.message)}</p></div></div><button type="button" class="primary-action game-next-button" data-next-round>Next little round <span>→</span></button>`
+      ? `<div class="answer-list">${options}</div>${renderRoundFeedback(currentGameResult.correct ? "You got it!" : "Not quite—take another look.", "You were close—try a different answer.")}`
       : `<div class="answer-list">${options}</div>`}`;
 }
 
@@ -910,10 +1032,33 @@ function renderOrderRound(game, round) {
     return `<span class="chosen-line"><i>${index + 1}</i><code>${escapeHTML(line?.text || "")}</code></span>`;
   }).join("");
   const controls = currentGameResult
-    ? `<div class="game-result ${currentGameResult.correct ? "good" : "try-again"}"><span>${currentGameResult.correct ? "✦" : "↺"}</span><div><strong>${currentGameResult.correct ? "Nice sequence!" : "A little shuffle remains."}</strong><p>${escapeHTML(currentGameResult.message)}</p></div></div><button type="button" class="primary-action game-next-button" data-next-round>Next little round <span>→</span></button>`
+    ? renderRoundFeedback(currentGameResult.correct ? "Nice sequence!" : "A little shuffle remains.", "Nearly there—give the order another try.")
     : `<div class="order-actions"><button type="button" class="secondary-action" data-clear-order>Clear order</button><button type="button" class="primary-action" data-check-order ${selectedGameLines.length !== round.lines.length ? "disabled" : ""}>Check my order <span>→</span></button></div>`;
   return `<div class="order-board"><div class="order-column"><span class="order-label">MIXED-UP LINES</span><div class="order-options">${lineChoices}</div></div>
     <div class="order-column chosen-column"><span class="order-label">YOUR PROGRAM</span><div class="chosen-lines">${chosen || `<span class="order-empty">Tap the lines in order…</span>`}</div></div></div>${controls}`;
+}
+
+function renderMemoryRound(round) {
+  const cards = [
+    ...round.pairs.map(pair => ({ id: pair.id, side: "code", text: pair.left })),
+    ...[...round.pairs].reverse().map(pair => ({ id: pair.id, side: "meaning", text: pair.right }))
+  ];
+  const buttons = cards.map((card, index) => {
+    const key = `${card.side}:${card.id}`;
+    const isMatched = matchedPairs.has(card.id);
+    const isRevealed = isMatched || selectedMatchCard === key || mismatchCards.includes(key);
+    const stateClass = mismatchCards.includes(key) ? " mismatch" : isMatched ? " matched" : isRevealed ? " revealed" : "";
+    return `<button type="button" class="memory-card${stateClass}" data-match-id="${card.id}" data-match-side="${card.side}" aria-label="${isRevealed ? escapeHTML(card.text) : `Hidden card ${index + 1}`}" ${isMatched || mismatchCards.length ? "disabled" : ""}><span>${isRevealed ? escapeHTML(card.text) : "?"}</span></button>`;
+  }).join("");
+  return `<div class="memory-grid">${buttons}</div><p class="memory-progress" aria-live="polite">${matchedPairs.size} of ${round.pairs.length} pairs found</p>
+    ${renderRoundFeedback("All pairs, beautifully spotted!", "A match is a little sneaky—try two different cards.")}`;
+}
+
+function renderTypeRound(round) {
+  return `<div class="type-trail"><span class="game-file-tag">${escapeHTML(round.language)}</span><label class="sr-only" for="typeTrailInput">Write the requested line of code</label>
+      <textarea id="typeTrailInput" class="type-trail-input" rows="2" maxlength="160" spellcheck="false" placeholder="Write the line here…" ${currentGameResult ? "disabled" : ""}>${escapeHTML(typedGameDraft)}</textarea>
+      <div class="type-trail-footer"><span>Small steps count.</span><button type="button" class="primary-action" data-check-typing ${currentGameResult ? "disabled" : ""}>Check my line <span>→</span></button></div>
+    </div>${renderRoundFeedback("Trail marker reached!", "Not quite—check the punctuation, then try again.")}`;
 }
 
 function handleGamePanelClick(event) {
@@ -923,7 +1068,51 @@ function handleGamePanelClick(event) {
     const chosen = round.choices.find(option => option.id === answer.dataset.answerId);
     if (chosen) recordGameResult(Boolean(chosen.correct), chosen.correct
       ? "Spot on. Reading code line by line is a superpower."
-      : `The right answer was “${round.choices.find(option => option.correct).text}”. Give it another go.`);
+      : "Look closely at the values and the order they run in—then trust your first careful read.", { choiceId: chosen.id });
+    return;
+  }
+  const matchCard = event.target.closest("[data-match-id]");
+  if (matchCard && !currentGameResult && !mismatchTimer) {
+    const key = `${matchCard.dataset.matchSide}:${matchCard.dataset.matchId}`;
+    if (!selectedMatchCard) {
+      selectedMatchCard = key;
+      renderArcadeGame();
+      return;
+    }
+    if (selectedMatchCard === key) {
+      selectedMatchCard = null;
+      renderArcadeGame();
+      return;
+    }
+    const [firstSide, firstId] = selectedMatchCard.split(":");
+    const secondSide = matchCard.dataset.matchSide;
+    const secondId = matchCard.dataset.matchId;
+    if (firstSide === secondSide) {
+      selectedMatchCard = key;
+      renderArcadeGame();
+      return;
+    }
+    if (firstId === secondId) {
+      matchedPairs.add(firstId);
+      selectedMatchCard = null;
+      playChime("select");
+      const { round } = getActiveRound();
+      if (matchedPairs.size === round.pairs.length) {
+        recordGameResult(true, "You connected every snippet to its meaning. Lovely recall.");
+      } else {
+        renderArcadeGame();
+      }
+    } else {
+      mismatchCards = [selectedMatchCard, key];
+      selectedMatchCard = null;
+      playChime("try");
+      renderArcadeGame();
+      mismatchTimer = setTimeout(() => {
+        mismatchTimer = null;
+        mismatchCards = [];
+        renderArcadeGame();
+      }, 720);
+    }
     return;
   }
   const line = event.target.closest("[data-line-id]");
@@ -948,18 +1137,45 @@ function handleGamePanelClick(event) {
       : "Programs read from top to bottom. Put values in place before using them.");
     return;
   }
+  if (event.target.closest("[data-check-typing]") && !currentGameResult) {
+    const { round } = getActiveRound();
+    const normalize = value => value.trim().replace(/\s+/g, " ").replace(/;\s*$/, "");
+    const correct = normalize(typedGameDraft) === normalize(round.target);
+    recordGameResult(correct, correct
+      ? "That line does exactly what the prompt asked. Nicely built."
+      : "Check the quotes, brackets, and the name of the function. Every small mark matters.", { typed: true });
+    return;
+  }
+  if (event.target.closest("[data-retry-round]")) {
+    currentGameResult = null;
+    selectedGameLines = [];
+    matchedPairs = new Set();
+    selectedMatchCard = null;
+    mismatchCards = [];
+    renderArcadeGame();
+    return;
+  }
   if (event.target.closest("[data-next-round]")) {
     gameRoundIndexes[activeGameId] = (gameRoundIndexes[activeGameId] || 0) + 1;
-    selectedGameLines = [];
-    currentGameResult = null;
-    renderArcadeGame();
+    state.gameStats.roundIndexes[activeGameId] = gameRoundIndexes[activeGameId];
+    resetGameRound();
+    saveState();
+    renderArcade();
   }
 }
 
-function recordGameResult(correct, message) {
+function recordGameResult(correct, message, details = {}) {
   state.gameStats.played += 1;
-  if (correct) state.gameStats.wins += 1;
-  currentGameResult = { correct, message };
+  if (correct) {
+    state.gameStats.wins += 1;
+    state.gameStats.winsByGame[activeGameId] = (state.gameStats.winsByGame[activeGameId] || 0) + 1;
+    state.gameStats.streak += 1;
+    state.gameStats.bestStreak = Math.max(state.gameStats.bestStreak, state.gameStats.streak);
+  } else {
+    state.gameStats.streak = 0;
+  }
+  roundAttempts += 1;
+  currentGameResult = { correct, message, ...details };
   playChime(correct ? "game" : "try");
   let earnedXp = 0;
   if (correct) {
@@ -979,7 +1195,147 @@ function recordGameResult(correct, message) {
   saveState();
   renderArcade();
   renderProgress();
-  if (correct) showToast(earnedXp ? `Nice play · +${earnedXp} XP` : "Nice play · XP earned for today's round");
+  if (correct) {
+    els.arcadeStreakCount.classList.remove("streak-pop");
+    void els.arcadeStreakCount.offsetWidth;
+    els.arcadeStreakCount.classList.add("streak-pop");
+    setTimeout(() => els.arcadeStreakCount.classList.remove("streak-pop"), 760);
+  }
+  if (correct) showToast(earnedXp ? `Nice play · +${earnedXp} XP` : "Nice play · today's bonus already earned");
+}
+
+function currentCoachContext() {
+  const viewNames = {
+    homeView: "Home",
+    learnView: "Learn",
+    practiceView: "Practice",
+    arcadeView: "Arcade",
+    languageView: "Languages",
+    progressView: "My progress"
+  };
+  if (currentView === "practiceView") {
+    const challenge = activeChallenge();
+    return `Practice · ${getLanguageInfo(state.activeLanguage).name} · ${challenge.title}`;
+  }
+  if (currentView === "learnView") {
+    const lesson = courseLessonById(activeLesson);
+    return lesson ? `Learn · ${lesson.level.title} · ${lesson.title}` : "Learn · your course";
+  }
+  if (currentView === "arcadeView") return `Arcade · ${getActiveGame().title}`;
+  return viewNames[currentView] || "Code Training";
+}
+
+function openCoach() {
+  clearTimeout(coachCloseTimer);
+  closeDrawer();
+  closeCustomize();
+  els.coachPanel.hidden = false;
+  els.coachBackdrop.hidden = false;
+  els.coachPanel.setAttribute("aria-hidden", "false");
+  els.coachButton.setAttribute("aria-expanded", "true");
+  els.coachContext.textContent = currentCoachContext();
+  requestAnimationFrame(() => {
+    els.coachPanel.classList.add("open");
+    els.coachBackdrop.classList.add("open");
+  });
+  if (!coachInitialized) {
+    appendCoachMessage("assistant", "Hi! I can offer a nudge, explain the idea on this page, or ask the practice checker what it noticed. I’m a small offline helper, so I won’t send your code anywhere.");
+    coachInitialized = true;
+  }
+  els.coachInput.focus();
+}
+
+let coachCloseTimer = null;
+function closeCoach() {
+  if (els.coachPanel.hidden) return;
+  clearTimeout(coachCloseTimer);
+  els.coachPanel.classList.remove("open");
+  els.coachBackdrop.classList.remove("open");
+  els.coachPanel.setAttribute("aria-hidden", "true");
+  els.coachButton.setAttribute("aria-expanded", "false");
+  coachCloseTimer = setTimeout(() => {
+    els.coachPanel.hidden = true;
+    els.coachBackdrop.hidden = true;
+  }, state.motionMode === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 520);
+  els.coachButton.focus({ preventScroll: true });
+}
+
+function appendCoachMessage(role, text) {
+  const message = document.createElement("article");
+  message.className = `coach-message ${role}`;
+  const label = document.createElement("span");
+  label.className = "coach-message-label";
+  label.textContent = role === "assistant" ? "COACH" : "YOU";
+  const body = document.createElement("p");
+  body.textContent = text;
+  message.append(label, body);
+  els.coachMessages.append(message);
+  while (els.coachMessages.children.length > 32) els.coachMessages.firstElementChild.remove();
+  els.coachMessages.scrollTop = els.coachMessages.scrollHeight;
+}
+
+function plainText(markup) {
+  const container = document.createElement("div");
+  container.innerHTML = markup;
+  return container.textContent || "";
+}
+
+function getCoachReply(prompt) {
+  const question = prompt.toLowerCase();
+  const challenge = activeChallenge();
+  const lesson = courseLessonById(activeLesson);
+  const asksForHint = /\b(hint|clue|nudge|help me start)\b/.test(question);
+  const asksToCheck = /\b(check|debug|error|wrong|fail|stuck|not working|doesn.t work|why)\b/.test(question);
+  const asksToExplain = /\b(explain|what is|what does|how does|teach me|concept)\b/.test(question);
+  const asksForSolution = /\b(show|give|tell|write|reveal).{0,20}\b(answer|solution|code)\b/.test(question);
+
+  if (asksForSolution && currentView === "practiceView") {
+    return `If you want the complete answer, open “Need a hint?” and choose “Reveal solution.” I’ll keep this chat focused on helping you get there yourself.`;
+  }
+  if (asksForHint && currentView === "practiceView") {
+    return `For “${challenge.title}”: ${challenge.hint} Try one small edit, then run the checker again.`;
+  }
+  if (asksToCheck && currentView === "practiceView") {
+    const fencedCode = prompt.match(/```[^\n]*\n([\s\S]*?)```/);
+    const code = fencedCode ? fencedCode[1] : els.codeEditor.value;
+    if (!code.trim() || code.trim() === challenge.starterCode) {
+      return `I don’t see a solution in the editor yet. Start with one line for “${challenge.title},” then ask me to check it. Hint: ${challenge.hint}`;
+    }
+    const result = challenge.check(code);
+    return result.success
+      ? `The local checker recognizes this as a pass for “${challenge.title}.” ${result.message}`
+      : `The checker’s first note: ${result.message} That’s a pattern check, not a full language runtime; try the smallest change that addresses that note.`;
+  }
+  if (asksToExplain) {
+    if (currentView === "learnView" && lesson) {
+      return `${lesson.title}: ${lesson.body} A good next step is to describe the idea in your own words, then try the lesson’s practice activity.`;
+    }
+    if (currentView === "practiceView") {
+      return `This challenge asks you to ${plainText(challenge.description).replace(/\.$/, "")}. The expected output is “${challenge.expected}.” The hint can break that into a first small step.`;
+    }
+    if (currentView === "arcadeView") {
+      return `${getActiveGame().intro} The current round is a quick practice of reading and reasoning about code; try a round, then ask me to explain the idea behind it.`;
+    }
+  }
+  if (/\b(next|recommend|what should i learn)\b/.test(question) && currentView === "learnView" && lesson) {
+    const next = getNextLesson(lesson.id);
+    return next ? `You’re on “${lesson.title}.” A lovely next step is “${next.title}”—it builds on the same small ideas.` : "You’ve reached the end of the course path. Try a practice challenge in a language you’re curious about.";
+  }
+  if (/\b(what can you do|how do you work|who are you)\b/.test(question)) {
+    return "I’m a private, offline coding coach. I can explain the active lesson, share its hint, and run the app’s pattern-based checker against your current solution. I don’t use a cloud model or send your code anywhere.";
+  }
+  return "I’m here with a small, local toolkit rather than a connected AI model. Try “Give me a hint,” “Explain this,” or “Check my code” and I’ll use the lesson or challenge you’re viewing.";
+}
+
+function sendCoachMessage(rawMessage) {
+  const prompt = rawMessage.trim();
+  if (!prompt) return;
+  appendCoachMessage("user", prompt);
+  const reply = getCoachReply(prompt);
+  els.coachInput.value = "";
+  els.coachInput.style.height = "";
+  els.coachContext.textContent = currentCoachContext();
+  window.setTimeout(() => appendCoachMessage("assistant", reply), 180);
 }
 
 function activeChallenge() {

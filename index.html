@@ -39,6 +39,10 @@
             <span id="streakCount">0</span>
           </span>
         </button>
+        <button type="button" class="icon-text-button coach-launch-button" id="coachButton" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-4.5 3v-3.3A2.5 2.5 0 0 1 3 10.5Z"></path><path d="M6.5 7.5h7M6.5 10h4"></path></svg>
+          <span>Coach</span>
+        </button>
         <button type="button" class="icon-text-button" id="challengesButton" aria-haspopup="dialog">
           <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="3"></rect><path d="M6.5 3v14M9.5 7h5M9.5 10.5h5M9.5 14h3"></path></svg>
           <span>Challenges</span>
@@ -85,7 +89,7 @@
               <button type="button" class="card-action" data-go="progressView">See your progress <span>→</span></button>
             </article>
             <article class="home-feature-card arcade-feature">
-              <span class="feature-icon">◈</span><span class="feature-kicker">Playful practice · 3 mini-games</span><h3>Take a tiny brain break</h3><p>Spot the output, fix a bug, or put code in the right order. No pressure, just play.</p>
+              <span class="feature-icon">◈</span><span class="feature-kicker">Playful practice · 5 mini-games</span><h3>Take a tiny brain break</h3><p>Predict output, spot bugs, match snippets, or type a line. No pressure, just play.</p>
               <button type="button" class="card-action" data-go="arcadeView">Visit the Arcade <span>→</span></button>
             </article>
           </div>
@@ -165,15 +169,17 @@
 
       <section class="page-view arcade-view" id="arcadeView" aria-labelledby="arcadeTitle" hidden>
         <header class="page-heading arcade-heading">
-          <span class="eyebrow"><span class="arcade-live-dot"></span> Tiny games, mighty brain</span>
-          <h1 id="arcadeTitle">Welcome to the Arcade.</h1>
-          <p>Take a quick round, build your instincts, and earn a few points while you're here. Every game is short enough for a coffee break.</p>
+          <span class="eyebrow"><span class="arcade-live-dot"></span> PLAY A LITTLE. LEARN A LOT.</span>
+          <h1 id="arcadeTitle">The Code Arcade.</h1>
+          <p>Five tiny worlds. New rounds, lovely little streaks, and real coding instincts—pick a game and jump in.</p>
         </header>
         <div class="arcade-scorebar surface-card">
           <span class="arcade-score-icon">✦</span>
-          <span><strong id="arcadeWinCount">0</strong><small>rounds won</small></span>
+          <span class="arcade-stat"><strong id="arcadeWinCount">0</strong><small>rounds won</small></span>
           <span class="arcade-score-divider"></span>
-          <span><strong id="arcadePlayCount">0</strong><small>rounds played</small></span>
+          <span class="arcade-stat"><strong id="arcadeStreakCount">0</strong><small>win streak</small></span>
+          <span class="arcade-score-divider"></span>
+          <span class="arcade-stat"><strong id="arcadeBestStreak">0</strong><small>best streak</small></span>
           <span class="arcade-score-note">First win in each game today earns <b>+5 XP</b></span>
         </div>
         <div class="arcade-layout">
@@ -390,6 +396,28 @@
     </section>
 
     <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <div class="coach-backdrop" id="coachBackdrop" hidden></div>
+    <aside class="coach-panel" id="coachPanel" role="dialog" aria-modal="true" aria-labelledby="coachTitle" aria-hidden="true" hidden>
+      <header class="coach-header">
+        <span class="coach-mark" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-4.5 3v-3.3A2.5 2.5 0 0 1 3 10.5Z"></path><path d="M6.5 7.5h7M6.5 10h4"></path></svg></span>
+        <span class="coach-heading"><strong id="coachTitle">Code Coach</strong><small>Here to help, one step at a time</small></span>
+        <button type="button" class="icon-button small" id="closeCoach" aria-label="Close Code Coach"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg></button>
+      </header>
+      <div class="coach-local-note"><span aria-hidden="true">●</span> Offline helper · your code stays on this device</div>
+      <div class="coach-context" id="coachContext"></div>
+      <div class="coach-messages" id="coachMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div class="coach-prompts" id="coachPrompts" aria-label="Suggested questions">
+        <button type="button" data-coach-prompt="Give me a hint">Give me a hint</button>
+        <button type="button" data-coach-prompt="Explain this">Explain this</button>
+        <button type="button" data-coach-prompt="Check my code">Check my code</button>
+      </div>
+      <form class="coach-form" id="coachForm">
+        <label class="sr-only" for="coachInput">Ask the Code Coach</label>
+        <textarea id="coachInput" rows="1" maxlength="600" placeholder="Ask about your code…" required></textarea>
+        <button type="submit" class="coach-send" aria-label="Send message"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 14-6-5.8 14-2.1-5.6L3 9Z"></path><path d="m9.1 11.4 3.8-3.8"></path></svg></button>
+      </form>
+      <p class="coach-disclaimer">I use local tips and the app’s checker—not a connected AI model.</p>
+    </aside>
     <div class="sound-visualizer" id="soundVisualizer" aria-hidden="true" hidden>
       <span></span><span></span><span></span><span></span>
     </div>
