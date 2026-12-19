@@ -9,6 +9,7 @@ Code Training is a friendly, zero-dependency learning website for people discove
 - Starter challenge tracks for Lua, Python, JavaScript, TypeScript, Ruby, Go, Rust, Java, C, C++, C#, PHP, Swift, Kotlin, SQL, Bash, Dart, and R
 - A five-game Arcade with output prediction, bug spotting, code jumbling, memory matches, and hands-on typing rounds
 - A contextual offline Code Coach with lesson explanations, progressive challenge hints, and feedback from the local checker
+- Installable as a lightweight Progressive Web App, with an offline app shell, native-size icons, and home-screen shortcuts
 - Local draft saving, XP, course and game progress, levels, daily streaks, per-game records, and challenge completion
 - Light, dark, and system themes, six curated accents plus a custom color picker, and adjustable glass surfaces
 - Compact, default, and comfortable text scales
@@ -34,10 +35,14 @@ Open `http://localhost:8080`. No build, package installation, or generated asset
 
 ## GitHub Pages
 
-1. Push `index.html`, `styles.css`, `script.js`, and `README.md` to the `main` branch.
+1. Push the app files, including `index.html`, `styles.css`, `script.js`, `manifest.webmanifest`, `sw.js`, and the root-level app icons, to the `main` branch.
 2. Open **Settings → Pages** in the repository.
 3. Select **Deploy from a branch**, choose `main`, and use the root directory.
 4. Save; GitHub will publish the repository at its Pages URL.
+
+## Install as an app
+
+On supported desktop and Android browsers, use the **Install** button when it appears or choose **Install app** from the browser menu. On iPhone or iPad, open the site in Safari, tap **Share**, then **Add to Home Screen**. Visit once while online; after the service worker caches the app shell, the lessons and saved progress remain available offline on that device.
 
 ## Keyboard shortcuts
 

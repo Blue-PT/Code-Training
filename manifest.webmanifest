@@ -1,0 +1,48 @@
+{
+  "id": "./",
+  "name": "Code Training",
+  "short_name": "Code Training",
+  "description": "A calm, playful place to learn and practice coding.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "orientation": "any",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Practice",
+      "short_name": "Practice",
+      "url": "./#practiceView",
+      "icons": [{ "src": "./app-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Arcade",
+      "short_name": "Arcade",
+      "url": "./#arcadeView",
+      "icons": [{ "src": "./app-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -437,6 +437,7 @@ let mismatchCards = [];
 let mismatchTimer = null;
 let typedGameDraft = "";
 let coachInitialized = false;
+let deferredInstallPrompt = null;
 
 const els = {};
 
@@ -447,6 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAll();
   const requestedView = window.location.hash.slice(1);
   navigateTo(isKnownView(requestedView) ? requestedView : "homeView", { updateHistory: false });
+  initializeInstallSupport();
   requestAnimationFrame(() => {
     document.querySelectorAll(".setting-segment").forEach(updateSegmentedThumb);
   });
@@ -466,7 +468,7 @@ function cacheElements() {
     "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
     "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
     "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadeStreakCount","arcadeBestStreak","soundVisualizer",
-    "courseContinueButton","courseProgressTrack","editorCard","coachButton","coachBackdrop","coachPanel","closeCoach",
+    "courseContinueButton","courseProgressTrack","editorCard","coachButton","coachBackdrop","coachPanel","closeCoach","installAppButton",
     "coachContext","coachMessages","coachPrompts","coachForm","coachInput"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
@@ -622,6 +624,7 @@ function bindEvents() {
     els.coachInput.style.height = "auto";
     els.coachInput.style.height = `${Math.min(els.coachInput.scrollHeight, 100)}px`;
   });
+  els.installAppButton.addEventListener("click", installApp);
   els.lessonPanel.addEventListener("click", event => {
     if (event.target.closest("[data-complete-lesson]")) completeLesson();
     if (event.target.closest("[data-practice-lesson]")) navigateTo("practiceView");
@@ -1242,7 +1245,8 @@ function openCoach() {
     appendCoachMessage("assistant", "Hi! I can offer a nudge, explain the idea on this page, or ask the practice checker what it noticed. I’m a small offline helper, so I won’t send your code anywhere.");
     coachInitialized = true;
   }
-  els.coachInput.focus();
+  const shouldAvoidMobileKeyboard = matchMedia("(pointer: coarse)").matches || innerWidth <= 760;
+  (shouldAvoidMobileKeyboard ? els.closeCoach : els.coachInput).focus({ preventScroll: true });
 }
 
 let coachCloseTimer = null;
@@ -1336,6 +1340,50 @@ function sendCoachMessage(rawMessage) {
   els.coachInput.style.height = "";
   els.coachContext.textContent = currentCoachContext();
   window.setTimeout(() => appendCoachMessage("assistant", reply), 180);
+}
+
+function initializeInstallSupport() {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  els.installAppButton.hidden = standalone || !appleMobile;
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    els.installAppButton.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    els.installAppButton.hidden = true;
+    showToast("Code Training is installed");
+  });
+
+  const secureHost = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  if ("serviceWorker" in navigator && secureHost) {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.warn("Offline app support could not be registered.", error);
+      showToast("Offline support couldn't start. Try refreshing while online.");
+    });
+  }
+}
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === "accepted") els.installAppButton.hidden = true;
+      else showToast("You can install Code Training later from your browser menu");
+    } catch (error) {
+      console.warn("The app install prompt could not be shown.", error);
+      showToast("Install isn't available right now. Try your browser menu.");
+    }
+    return;
+  }
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  showToast(appleMobile ? "In Safari, tap Share, then Add to Home Screen" : "Choose Install app or Add to Home Screen in your browser menu");
 }
 
 function activeChallenge() {
