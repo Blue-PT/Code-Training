@@ -1,6 +1,29 @@
 "use strict";
 
 const STORAGE_KEY = "bluept.codetraining.v3";
+const PLAYGROUND_STORAGE_KEY = "bluept.codetraining.playground.v1";
+const PLAYGROUND_STARTERS = {
+  blank: {
+    name: "Untitled project",
+    html: '<main class="hello-card">\n  <span class="spark">✦</span>\n  <p class="eyebrow">YOUR LITTLE CORNER OF THE INTERNET</p>\n  <h1>Hello, world.</h1>\n  <p>Change this page and make it your own.</p>\n  <button id="sayHello">Say hello</button>\n</main>',
+    css: 'body {\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  margin: 0;\n  background: #f3f1ed;\n  color: #242321;\n  font-family: system-ui, sans-serif;\n}\n.hello-card {\n  position: relative;\n  max-width: 440px;\n  padding: 48px;\n  border: 1px solid rgba(0, 0, 0, .08);\n  border-radius: 28px;\n  background: rgba(255, 255, 255, .8);\n  box-shadow: 0 24px 70px rgba(40, 35, 25, .1);\n}\n.eyebrow { color: #758779; font-size: 11px; letter-spacing: .12em; }\nh1 { margin: 12px 0; font-size: clamp(42px, 9vw, 68px); letter-spacing: -.06em; }\nbutton { border: 0; border-radius: 12px; background: #27372c; color: white; padding: 12px 18px; font: inherit; cursor: pointer; }\n.spark { position: absolute; top: 24px; right: 28px; color: #d29d4c; font-size: 24px; }',
+    js: 'document.querySelector("#sayHello").addEventListener("click", () => {\n  console.log("You made this. Nice work!");\n});'
+  },
+  game: {
+    name: "Star catcher",
+    html: '<main class="game-card">\n  <span class="eyebrow">A TINY ARCADE GAME</span>\n  <div class="star" aria-hidden="true">✦</div>\n  <h1>Catch a star.</h1>\n  <p>Make a little game. One tap, one point, one very shiny star.</p>\n  <div class="score" aria-live="polite"><span id="score">0</span><small>stars caught</small></div>\n  <button id="catchStar">Catch a star <span>✦</span></button>\n  <p class="tip">Psst… change the code to make it yours.</p>\n</main>',
+    css: 'body { min-height: 100vh; display: grid; place-items: center; margin: 0; background: radial-gradient(circle at 50% 20%, #414b72, #171b32 66%); color: #f5f2e9; font-family: system-ui, sans-serif; }\n.game-card { width: min(390px, calc(100% - 48px)); box-sizing: border-box; padding: 32px; border: 1px solid rgba(255,255,255,.16); border-radius: 26px; background: rgba(255,255,255,.08); box-shadow: 0 24px 80px rgba(0,0,0,.24); text-align: center; }\n.eyebrow, .tip { color: #b6bdd5; font-size: 11px; letter-spacing: .12em; }\n.star { margin: 25px 0 4px; color: #f5cf73; font-size: 54px; text-shadow: 0 0 40px rgba(245,207,115,.45); animation: float 2.4s ease-in-out infinite; }\nh1 { margin: 0; font-size: 38px; letter-spacing: -.05em; }\n.game-card > p:not(.tip) { color: #d0d4e2; line-height: 1.6; }\n.score { display: grid; gap: 2px; margin: 22px 0; }\n.score span { font-size: 44px; font-variant-numeric: tabular-nums; }\n.score small { color: #b6bdd5; }\nbutton { width: 100%; border: 0; border-radius: 13px; background: #f5cf73; color: #28243a; padding: 14px; font: 700 14px system-ui, sans-serif; cursor: pointer; transition: transform .2s ease; }\nbutton:hover { transform: translateY(-2px); }\n.tip { margin: 18px 0 0; letter-spacing: 0; }\n@keyframes float { 50% { transform: translateY(-8px) rotate(8deg); } }',
+    js: 'let stars = 0;\nconst score = document.querySelector("#score");\ndocument.querySelector("#catchStar").addEventListener("click", () => {\n  stars += 1;\n  score.textContent = stars;\n  console.log("Stars caught:", stars);\n});'
+  },
+  site: {
+    name: "My little website",
+    html: '<header class="topbar"><a class="wordmark" href="#">little / studio</a><span>MADE BY YOU</span></header>\n<main>\n  <p class="eyebrow">A SMALL INTRODUCTION</p>\n  <h1>Hi, I’m <span>Alex.</span><br>I make things.</h1>\n  <p class="intro">A little personal website can be the start of something big. Change the words, colors, and cards to make this page yours.</p>\n  <section class="cards">\n    <article><span>01</span><h2>Things I love</h2><p>Drawing, music, and the perfect cup of tea.</p></article>\n    <article><span>02</span><h2>Things I’m learning</h2><p>How to turn little ideas into real things.</p></article>\n  </section>\n  <button id="hello">Send a little hello ↗</button>\n</main>\n<footer>Made with curiosity, and a few lines of code.</footer>',
+    css: 'body { max-width: 940px; min-height: 100vh; margin: auto; padding: 28px clamp(22px, 6vw, 72px); box-sizing: border-box; background: #faf8f3; color: #23241f; font-family: system-ui, sans-serif; }\n.topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid #e8e4dc; color: #77786e; font-size: 11px; }\n.wordmark { color: #334b3c; font-size: 15px; font-weight: 750; text-decoration: none; }\nmain { padding: clamp(55px, 10vh, 100px) 0 54px; }\n.eyebrow, .cards article > span { color: #65816e; font-size: 10px; font-weight: 700; letter-spacing: .12em; }\nh1 { margin: 18px 0; font-size: clamp(52px, 10vw, 94px); line-height: .96; letter-spacing: -.075em; }\nh1 span { color: #6b9276; }\n.intro { max-width: 510px; color: #707169; font-size: 16px; line-height: 1.75; }\n.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 38px 0 24px; }\n.cards article { border: 1px solid #e8e4dc; border-radius: 18px; background: white; padding: 20px; }\n.cards h2 { margin: 12px 0 5px; font-size: 17px; }\n.cards p, footer { color: #77786e; font-size: 12px; line-height: 1.6; }\nbutton { border: 0; border-radius: 11px; background: #344c3b; color: white; padding: 12px 16px; font: 650 12px system-ui, sans-serif; cursor: pointer; }\nfooter { padding: 16px 0; border-top: 1px solid #e8e4dc; }\n@media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }',
+    js: 'document.querySelector("#hello").addEventListener("click", () => {\n  console.log("Thanks for stopping by!");\n});'
+  }
+};
+
+const PLAYGROUND_FILE_NAMES = { html: "index.html", css: "styles.css", js: "script.js" };
 
 const HERO_IDEAS = [
   {
@@ -456,6 +479,11 @@ let currentView = "homeView";
 let activeLesson = "hello";
 let activeGameId = "output-oracle";
 let heroIdeaIndex = 0;
+let playgroundState = loadPlaygroundState();
+let activePlaygroundFile = "html";
+let playgroundRunId = 0;
+let playgroundMessageCount = 0;
+let playgroundDeleteTimer = null;
 let gameRoundIndexes = { ...state.gameStats.roundIndexes };
 let selectedGameLines = [];
 let currentGameResult = null;
@@ -500,7 +528,9 @@ function cacheElements() {
     "courseContinueButton","courseProgressTrack","editorCard","coachButton","coachBackdrop","coachPanel","closeCoach","installAppButton",
     "coachContext","coachMessages","coachPrompts","coachForm","coachInput","dailyQuest","dailyQuestTitle","dailyQuestSummary",
     "dailyQuestCount","dailyQuestProgress","dailyQuestFill","heroIdeaLabel","heroIdeaNote","heroIdeaResult","heroIdeaCode",
-    "nextHeroIdea","heroArt"
+    "nextHeroIdea","heroArt","playgroundView","playgroundProjects","playgroundProjectName","deletePlaygroundProject",
+    "playgroundSaveStatus","playgroundFileName","playgroundEditor","playgroundLineCount","runPlaygroundProject",
+    "exportPlaygroundProject","playgroundFrame","playgroundConsole","clearPlaygroundConsole"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -532,6 +562,63 @@ function mergeState(saved) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function makePlaygroundProject(starterId = "blank") {
+  const starter = PLAYGROUND_STARTERS[starterId] || PLAYGROUND_STARTERS.blank;
+  return {
+    id: `project-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    name: starter.name,
+    html: starter.html,
+    css: starter.css,
+    js: starter.js,
+    updatedAt: Date.now()
+  };
+}
+
+function loadPlaygroundState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAYGROUND_STORAGE_KEY));
+    const projects = Array.isArray(saved?.projects)
+      ? saved.projects.filter(project => project && typeof project === "object"
+        && typeof project.id === "string" && /^[\w-]{1,80}$/.test(project.id)
+        && typeof project.name === "string"
+        && typeof project.html === "string" && typeof project.css === "string" && typeof project.js === "string")
+        .map(project => ({
+          id: project.id,
+          name: project.name.slice(0, 40) || "Untitled project",
+          html: project.html,
+          css: project.css,
+          js: project.js,
+          updatedAt: Number.isFinite(project.updatedAt) ? project.updatedAt : 0
+        }))
+      : [];
+    if (projects.length) {
+      const activeId = projects.some(project => project.id === saved.activeId) ? saved.activeId : projects[0].id;
+      return { projects, activeId };
+    }
+  } catch (error) {
+    console.warn("Saved playground projects could not be loaded.", error);
+  }
+  const starter = makePlaygroundProject("blank");
+  return { projects: [starter], activeId: starter.id };
+}
+
+function getActivePlaygroundProject() {
+  return playgroundState.projects.find(project => project.id === playgroundState.activeId) || playgroundState.projects[0];
+}
+
+function savePlaygroundState() {
+  try {
+    localStorage.setItem(PLAYGROUND_STORAGE_KEY, JSON.stringify(playgroundState));
+    if (els.playgroundSaveStatus) els.playgroundSaveStatus.textContent = "Saved on this device";
+    return true;
+  } catch (error) {
+    console.error("Playground project could not be saved.", error);
+    if (els.playgroundSaveStatus) els.playgroundSaveStatus.textContent = "Couldn't save · device storage may be full";
+    if (els.toastRegion) showToast("Couldn't save this project. Your device storage may be full.");
+    return false;
+  }
 }
 
 function migrateAndApplyState() {
@@ -663,6 +750,59 @@ function bindEvents() {
     els.coachInput.style.height = `${Math.min(els.coachInput.scrollHeight, 100)}px`;
   });
   els.installAppButton.addEventListener("click", installApp);
+  document.querySelectorAll("[data-playground-starter]").forEach(button => {
+    button.addEventListener("click", () => createPlaygroundProject(button.dataset.playgroundStarter));
+  });
+  els.playgroundProjects.addEventListener("click", event => {
+    const button = event.target.closest("[data-playground-project]");
+    if (!button || button.dataset.playgroundProject === playgroundState.activeId) return;
+    clearPlaygroundDeleteConfirmation();
+    playgroundState.activeId = button.dataset.playgroundProject;
+    activePlaygroundFile = "html";
+    savePlaygroundState();
+    renderPlayground(true);
+  });
+  document.querySelector(".playground-file-tabs").addEventListener("click", event => {
+    const button = event.target.closest("[data-playground-file]");
+    if (!button) return;
+    activePlaygroundFile = button.dataset.playgroundFile;
+    renderPlaygroundEditor();
+  });
+  document.querySelector(".playground-file-tabs").addEventListener("keydown", handlePlaygroundTabKeydown);
+  els.playgroundProjectName.addEventListener("input", () => {
+    const project = getActivePlaygroundProject();
+    if (!project) return;
+    project.name = els.playgroundProjectName.value.trim().slice(0, 40) || "Untitled project";
+    project.updatedAt = Date.now();
+    renderPlaygroundProjects();
+    savePlaygroundState();
+  });
+  els.playgroundProjectName.addEventListener("blur", () => {
+    els.playgroundProjectName.value = getActivePlaygroundProject()?.name || "Untitled project";
+  });
+  els.playgroundEditor.addEventListener("input", () => {
+    const project = getActivePlaygroundProject();
+    if (!project) return;
+    project[activePlaygroundFile] = els.playgroundEditor.value;
+    project.updatedAt = Date.now();
+    els.playgroundLineCount.textContent = `${els.playgroundEditor.value.split("\n").length} ${els.playgroundEditor.value.split("\n").length === 1 ? "line" : "lines"}`;
+    els.playgroundSaveStatus.textContent = "Saving…";
+    renderPlaygroundProjects();
+    savePlaygroundState();
+  });
+  els.playgroundEditor.addEventListener("keydown", handlePlaygroundEditorKeydown);
+  els.runPlaygroundProject.addEventListener("click", runPlaygroundPreview);
+  els.exportPlaygroundProject.addEventListener("click", exportPlaygroundProject);
+  els.playgroundFrame.addEventListener("load", () => {
+    if (els.playgroundConsole.textContent === "Running your project…") {
+      els.playgroundConsole.textContent = "Preview ready. Try interacting with your creation.";
+    }
+  });
+  els.clearPlaygroundConsole.addEventListener("click", () => {
+    els.playgroundConsole.textContent = "Output cleared.";
+  });
+  els.deletePlaygroundProject.addEventListener("click", handleDeletePlaygroundProject);
+  window.addEventListener("message", handlePlaygroundMessage);
   els.nextHeroIdea.addEventListener("click", () => {
     heroIdeaIndex = (heroIdeaIndex + 1) % HERO_IDEAS.length;
     renderHeroIdea(true);
@@ -752,7 +892,8 @@ function bindEvents() {
     }
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
-      runChallenge();
+      if (currentView === "playgroundView") runPlaygroundPreview();
+      else runChallenge();
     }
   });
 }
@@ -768,11 +909,12 @@ function renderAll() {
   renderLanguageCards();
   renderProgressPage();
   renderArcade();
+  renderPlayground();
   updateRunShortcut();
 }
 
 function isKnownView(view) {
-  return ["homeView", "learnView", "languageView", "progressView", "practiceView", "arcadeView"].includes(view);
+  return ["homeView", "learnView", "languageView", "progressView", "practiceView", "arcadeView", "playgroundView"].includes(view);
 }
 
 function navigateTo(view, { updateHistory = true } = {}) {
@@ -801,6 +943,7 @@ function navigateTo(view, { updateHistory = true } = {}) {
     if (view === "progressView") renderProgressPage();
     if (view === "homeView") renderHome();
     if (view === "arcadeView") renderArcade();
+    if (view === "playgroundView") renderPlayground(true);
     window.scrollTo({ top: 0, behavior: state.motionMode === "reduced" ? "instant" : "smooth" });
   };
   const canAnimate = changed && updateHistory && state.motionMode !== "reduced"
@@ -1061,6 +1204,188 @@ function renderArcade() {
       <span class="arcade-game-arrow" aria-hidden="true">→</span>
     </button>`).join("");
   renderArcadeGame();
+}
+
+function renderPlayground(runPreview = false) {
+  const project = getActivePlaygroundProject();
+  if (!project || !els.playgroundEditor) return;
+  renderPlaygroundProjects();
+  els.playgroundProjectName.value = project.name;
+  renderPlaygroundEditor();
+  if (runPreview) runPlaygroundPreview();
+}
+
+function renderPlaygroundProjects() {
+  els.playgroundProjects.innerHTML = playgroundState.projects
+    .slice()
+    .sort((first, second) => second.updatedAt - first.updatedAt)
+    .map(project => `<button type="button" class="playground-project-chip${project.id === playgroundState.activeId ? " active" : ""}" data-playground-project="${escapeHTML(project.id)}" aria-current="${project.id === playgroundState.activeId ? "page" : "false"}"><span class="project-chip-dot"></span><span>${escapeHTML(project.name)}</span></button>`)
+    .join("");
+}
+
+function renderPlaygroundEditor() {
+  const project = getActivePlaygroundProject();
+  if (!project || !PLAYGROUND_FILE_NAMES[activePlaygroundFile]) return;
+  const fileName = PLAYGROUND_FILE_NAMES[activePlaygroundFile];
+  document.querySelectorAll("[data-playground-file]").forEach(button => {
+    const active = button.dataset.playgroundFile === activePlaygroundFile;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
+  });
+  els.playgroundFileName.textContent = fileName;
+  els.playgroundEditor.setAttribute("aria-label", `Edit ${fileName}`);
+  els.playgroundEditor.value = project[activePlaygroundFile];
+  const lineCount = project[activePlaygroundFile].split("\n").length;
+  els.playgroundLineCount.textContent = `${lineCount} ${lineCount === 1 ? "line" : "lines"}`;
+}
+
+function createPlaygroundProject(starterId) {
+  const starter = PLAYGROUND_STARTERS[starterId];
+  if (!starter) return;
+  clearPlaygroundDeleteConfirmation();
+  const project = makePlaygroundProject(starterId);
+  playgroundState.projects.push(project);
+  playgroundState.activeId = project.id;
+  activePlaygroundFile = "html";
+  savePlaygroundState();
+  renderPlayground(true);
+  showToast(`${project.name} is ready to build`);
+}
+
+function handleDeletePlaygroundProject() {
+  const project = getActivePlaygroundProject();
+  if (!project) return;
+  if (!els.deletePlaygroundProject.classList.contains("confirming")) {
+    els.deletePlaygroundProject.classList.add("confirming");
+    els.deletePlaygroundProject.setAttribute("aria-label", `Confirm delete ${project.name}`);
+    els.playgroundSaveStatus.textContent = "Click delete again to remove this project";
+    playgroundDeleteTimer = setTimeout(() => {
+      clearPlaygroundDeleteConfirmation();
+    }, 3500);
+    return;
+  }
+  clearPlaygroundDeleteConfirmation();
+  playgroundState.projects = playgroundState.projects.filter(item => item.id !== project.id);
+  if (!playgroundState.projects.length) playgroundState.projects.push(makePlaygroundProject("blank"));
+  playgroundState.activeId = playgroundState.projects[0].id;
+  activePlaygroundFile = "html";
+  savePlaygroundState();
+  renderPlayground(true);
+  showToast("Project deleted");
+}
+
+function clearPlaygroundDeleteConfirmation() {
+  clearTimeout(playgroundDeleteTimer);
+  playgroundDeleteTimer = null;
+  els.deletePlaygroundProject.classList.remove("confirming");
+  els.deletePlaygroundProject.setAttribute("aria-label", "Delete this project");
+  if (els.playgroundSaveStatus.textContent === "Click delete again to remove this project") {
+    els.playgroundSaveStatus.textContent = "Saved on this device";
+  }
+}
+
+function handlePlaygroundEditorKeydown(event) {
+  if (event.key !== "Tab") return;
+  event.preventDefault();
+  event.currentTarget.setRangeText("  ", event.currentTarget.selectionStart, event.currentTarget.selectionEnd, "end");
+  event.currentTarget.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function handlePlaygroundTabKeydown(event) {
+  if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  const tabs = [...document.querySelectorAll("[data-playground-file]")];
+  const currentIndex = tabs.indexOf(event.target.closest("[data-playground-file]"));
+  if (currentIndex < 0) return;
+  event.preventDefault();
+  const nextIndex = (currentIndex + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+  tabs[nextIndex].click();
+  tabs[nextIndex].focus();
+}
+
+function buildPlaygroundDocument(project, runId = null) {
+  const safeStyles = project.css.replace(/<\/style/gi, "<\\/style");
+  const safeCode = JSON.stringify(project.js)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  const bridge = runId === null ? "" : `
+    const playgroundRun = ${runId};
+    const sendPlaygroundMessage = (type, values) => {
+      const text = values.map(value => {
+        if (typeof value === "string") return value;
+        try { return JSON.stringify(value) ?? String(value); }
+        catch { return String(value); }
+      }).join(" ");
+      parent.postMessage({ channel: "bluept-playground", run: playgroundRun, type, text }, "*");
+    };
+    ["log", "info", "warn", "error"].forEach(type => {
+      const original = console[type].bind(console);
+      console[type] = (...values) => {
+        original(...values);
+        sendPlaygroundMessage(type, values);
+      };
+    });
+    addEventListener("error", event => sendPlaygroundMessage("error", [event.message]));
+    addEventListener("unhandledrejection", event => sendPlaygroundMessage("error", [event.reason?.message || event.reason]));
+  `;
+  const onError = runId === null ? "console.error(error);" : 'sendPlaygroundMessage("error", [error.message]);';
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <style>${safeStyles}</style>
+</head>
+<body>
+${project.html}
+<script>${bridge}
+  try { new Function(${safeCode})(); }
+  catch (error) { ${onError} }
+<\/script>
+</body>
+</html>`;
+}
+
+function runPlaygroundPreview() {
+  const project = getActivePlaygroundProject();
+  if (!project) return;
+  playgroundRunId += 1;
+  playgroundMessageCount = 0;
+  els.playgroundConsole.textContent = "Running your project…";
+  els.playgroundFrame.srcdoc = buildPlaygroundDocument(project, playgroundRunId);
+  playChime("run");
+}
+
+function handlePlaygroundMessage(event) {
+  const message = event.data;
+  if (event.source !== els.playgroundFrame.contentWindow
+      || !message || message.channel !== "bluept-playground"
+      || message.run !== playgroundRunId
+      || !["log", "info", "warn", "error"].includes(message.type)
+      || typeof message.text !== "string") return;
+  if (playgroundMessageCount >= 40) return;
+  playgroundMessageCount += 1;
+  const prefix = message.type === "error" ? "Error: " : message.type === "warn" ? "Warning: " : "";
+  const lines = els.playgroundConsole.textContent === "Running your project…" ? [] : els.playgroundConsole.textContent.split("\n");
+  lines.push(`${prefix}${message.text.slice(0, 1000)}`);
+  els.playgroundConsole.textContent = lines.slice(-24).join("\n");
+}
+
+function exportPlaygroundProject() {
+  const project = getActivePlaygroundProject();
+  if (!project) return;
+  const blob = new Blob([buildPlaygroundDocument(project)], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-project"}.html`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Your standalone HTML file is ready");
 }
 
 function getActiveGame() {
