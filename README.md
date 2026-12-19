@@ -10,6 +10,8 @@ Code Training is a friendly, zero-dependency learning website for people discove
 - A five-game Arcade with output prediction, bug spotting, code jumbling, memory matches, and hands-on typing rounds
 - A contextual offline Code Coach with lesson explanations, progressive challenge hints, and feedback from the local checker
 - Installable as a lightweight Progressive Web App, with an offline app shell, native-size icons, and home-screen shortcuts
+- A personal daily side quest that celebrates one lesson, one coding challenge, and one Arcade win
+- An interactive home-studio code card with rotating language ideas and gentle pointer-responsive depth
 - Local draft saving, XP, course and game progress, levels, daily streaks, per-game records, and challenge completion
 - Light, dark, and system themes, six curated accents plus a custom color picker, and adjustable glass surfaces
 - Compact, default, and comfortable text scales

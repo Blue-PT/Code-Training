@@ -75,11 +75,27 @@
             </div>
             <div class="hero-proof"><span class="avatar-stack"><i>⌘</i><i>λ</i><i>{ }</i></span><span>Made for curious minds, at every level.</span></div>
           </div>
-          <div class="hero-art" aria-hidden="true">
+          <div class="hero-art" id="heroArt">
             <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-            <div class="art-card art-card-back"><span>while curious:</span><b>keep_learning()</b></div>
-            <div class="art-card art-card-front"><span class="art-window-dots"><i></i><i></i><i></i></span><code><em>01</em> <strong>print</strong>(<span>"hello, you"</span>)<br /><em>02</em> <b>next_level</b> = true</code><span class="art-check">✓ Nice work!</span></div>
-            <span class="floating-sticker sticker-sparkle">✦</span><span class="floating-sticker sticker-bracket">{ }</span>
+            <div class="orbit orbit-three"></div>
+            <span class="hero-orbit-label hero-label-one">MAKE</span><span class="hero-orbit-label hero-label-two">PLAY</span><span class="hero-orbit-label hero-label-three">REPEAT</span>
+            <div class="art-card art-card-back"><span id="heroIdeaLabel">A TINY IDEA · LUA</span><b id="heroIdeaNote">keep_learning()</b></div>
+            <div class="art-card art-card-front"><span class="art-window-dots"><i></i><i></i><i></i></span><code id="heroIdeaCode" aria-live="polite"><em>01</em> <strong>print</strong>(<span>"hello, you"</span>)<br /><em>02</em> <b>next_level</b> = true</code><span class="art-check" id="heroIdeaResult">✓ Nice work!</span></div>
+            <span class="floating-sticker sticker-sparkle" aria-hidden="true">✦</span><span class="floating-sticker sticker-bracket" aria-hidden="true">{ }</span>
+            <button type="button" class="hero-idea-button" id="nextHeroIdea" aria-label="Show another tiny code idea"><span>✦</span> Another tiny idea <b>↻</b></button>
+          </div>
+        </section>
+        <section class="daily-quest surface-card" id="dailyQuest" aria-labelledby="dailyQuestTitle">
+          <div class="quest-heading">
+            <span class="quest-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.4l6.3-.9Z"></path></svg></span>
+            <div class="quest-title"><span class="eyebrow">YOUR DAILY SIDE QUEST</span><h2 id="dailyQuestTitle">Three tiny wins. Your kind of day.</h2><p id="dailyQuestSummary">A little learn, a little make, a little play.</p></div>
+            <span class="quest-count" id="dailyQuestCount">0 <i>/ 3</i></span>
+          </div>
+          <div class="quest-progress" role="progressbar" aria-label="Daily side quest progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="dailyQuestProgress"><span id="dailyQuestFill"></span></div>
+          <div class="quest-steps">
+            <button type="button" class="quest-step" data-go="learnView" data-quest-step="lesson"><span class="quest-check">1</span><span><strong>Learn</strong><small>Explore a lesson</small></span><b aria-hidden="true">↗</b></button>
+            <button type="button" class="quest-step" data-go="practiceView" data-quest-step="challenge"><span class="quest-check">2</span><span><strong>Make</strong><small>Pass a challenge</small></span><b aria-hidden="true">↗</b></button>
+            <button type="button" class="quest-step" data-go="arcadeView" data-quest-step="game"><span class="quest-check">3</span><span><strong>Play</strong><small>Win an Arcade round</small></span><b aria-hidden="true">↗</b></button>
           </div>
         </section>
         <section class="home-section">
