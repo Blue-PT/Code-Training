@@ -29,11 +29,12 @@
         <button type="button" class="nav-link active" data-view="homeView" aria-current="page">Home</button>
         <button type="button" class="nav-link" data-view="learnView">Learn</button>
         <button type="button" class="nav-link" data-view="practiceView">Practice</button>
+        <button type="button" class="nav-link" data-view="playgroundView">Build</button>
         <button type="button" class="nav-link" data-view="arcadeView">Arcade</button>
         <button type="button" class="nav-link" data-view="languageView">Languages</button>
         <button type="button" class="nav-link" data-view="progressView">My progress</button>
       </nav>
-      <label class="mobile-nav-wrap"><span class="sr-only">Navigate to</span><select id="mobileNavSelect" aria-label="Navigate to"><option value="homeView">Home</option><option value="learnView">Learn</option><option value="practiceView">Practice</option><option value="arcadeView">Arcade</option><option value="languageView">Languages</option><option value="progressView">My progress</option></select></label>
+      <label class="mobile-nav-wrap"><span class="sr-only">Navigate to</span><select id="mobileNavSelect" aria-label="Navigate to"><option value="homeView">Home</option><option value="learnView">Learn</option><option value="practiceView">Practice</option><option value="playgroundView">Build</option><option value="arcadeView">Arcade</option><option value="languageView">Languages</option><option value="progressView">My progress</option></select></label>
 
       <div class="utility-cluster">
         <button type="button" class="xp-pill" id="xpPill" aria-label="View learning progress">
@@ -121,7 +122,7 @@
         </section>
         <section class="home-bottom surface-card">
           <div><span class="eyebrow">Today's gentle nudge</span><h2>Ten minutes can change everything.</h2><p>Try one challenge, learn one new idea, and call that a win.</p></div>
-          <button type="button" class="primary-action" data-go="practiceView">Jump into practice <span>↗</span></button>
+          <div class="home-bottom-actions"><button type="button" class="secondary-action" data-go="playgroundView">Make something <span>✦</span></button><button type="button" class="primary-action" data-go="practiceView">Jump into practice <span>↗</span></button></div>
         </section>
       </section>
 
@@ -211,6 +212,54 @@
           <nav class="arcade-game-list" id="arcadeGameList" aria-label="Choose a mini-game"></nav>
           <section class="arcade-game-panel surface-card" id="arcadeGamePanel" aria-live="polite"></section>
         </div>
+      </section>
+
+      <section class="page-view playground-view" id="playgroundView" aria-labelledby="playgroundTitle" hidden>
+        <header class="page-heading playground-heading">
+          <span class="eyebrow"><span class="playground-live-dot"></span> YOUR IDEAS, RUNNING RIGHT HERE</span>
+          <h1 id="playgroundTitle">Make a little something.</h1>
+          <p>Build a tiny game, a personal page, or whatever you can imagine. Edit HTML, CSS, and JavaScript, then run it in your private preview.</p>
+        </header>
+        <section class="playground-starters" aria-label="Start a new project">
+          <button type="button" class="starter-card starter-game" data-playground-starter="game"><span class="starter-icon" aria-hidden="true">✦</span><span><strong>Make a mini game</strong><small>Start with a star-catching game</small></span><b aria-hidden="true">↗</b></button>
+          <button type="button" class="starter-card starter-site" data-playground-starter="site"><span class="starter-icon" aria-hidden="true">▤</span><span><strong>Make a website</strong><small>Start with a personal homepage</small></span><b aria-hidden="true">↗</b></button>
+          <button type="button" class="starter-card starter-blank" data-playground-starter="blank"><span class="starter-icon" aria-hidden="true">{ }</span><span><strong>Start from scratch</strong><small>A blank little canvas</small></span><b aria-hidden="true">↗</b></button>
+        </section>
+        <section class="playground-workspace surface-card" aria-label="Code playground">
+          <header class="playground-project-bar">
+            <nav class="playground-projects" id="playgroundProjects" aria-label="Your projects"></nav>
+            <div class="playground-project-settings">
+              <label class="sr-only" for="playgroundProjectName">Project name</label>
+              <input id="playgroundProjectName" class="playground-project-name" maxlength="40" value="Untitled project" />
+              <button type="button" class="playground-icon-button" id="deletePlaygroundProject" aria-label="Delete this project" title="Delete project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 3.5h4M5.5 5.5l.8 11h7.4l.8-11M8 8v5M12 8v5"></path></svg></button>
+              <span class="playground-save-status" id="playgroundSaveStatus" role="status">Saved on this device</span>
+            </div>
+          </header>
+          <div class="playground-toolbar">
+            <nav class="playground-file-tabs" role="tablist" aria-label="Project files">
+              <button type="button" class="playground-file-tab active" role="tab" id="playgroundTabHtml" aria-controls="playgroundEditor" aria-selected="true" data-playground-file="html"><span class="file-type-dot html-dot"></span>index.html</button>
+              <button type="button" class="playground-file-tab" role="tab" id="playgroundTabCss" aria-controls="playgroundEditor" aria-selected="false" tabindex="-1" data-playground-file="css"><span class="file-type-dot css-dot"></span>styles.css</button>
+              <button type="button" class="playground-file-tab" role="tab" id="playgroundTabJs" aria-controls="playgroundEditor" aria-selected="false" tabindex="-1" data-playground-file="js"><span class="file-type-dot js-dot"></span>script.js</button>
+            </nav>
+            <div class="playground-actions">
+              <button type="button" class="playground-export-button" id="exportPlaygroundProject" title="Download a standalone HTML file">Export HTML</button>
+              <button type="button" class="playground-run-button" id="runPlaygroundProject"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 8 6-8 6Z"></path></svg><span>Run preview</span><kbd>⌘↵</kbd></button>
+            </div>
+          </div>
+          <div class="playground-layout">
+            <section class="playground-editor-pane" aria-label="Edit project files">
+              <div class="playground-editor-heading"><span id="playgroundFileName">index.html</span><span>Autosaves on this device</span></div>
+              <textarea id="playgroundEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Edit index.html"></textarea>
+              <div class="playground-editor-footer"><span>Write your code, then run it on the right.</span><span id="playgroundLineCount">1 line</span></div>
+            </section>
+            <section class="playground-preview-pane" aria-label="Live preview">
+              <header class="playground-preview-heading"><span><i class="preview-live-dot"></i><strong>PREVIEW</strong></span><button type="button" id="clearPlaygroundConsole">Clear output</button></header>
+              <iframe id="playgroundFrame" title="Your project preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+              <div class="playground-console"><span>CONSOLE</span><pre id="playgroundConsole" aria-live="polite">Run your project to see what it does.</pre></div>
+            </section>
+          </div>
+          <p class="playground-privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"></rect><path d="M6.5 8.5v-3a3.5 3.5 0 0 1 7 0v3"></path></svg> Your code stays on this device. The preview is sandboxed and external network requests are blocked. Avoid infinite loops; long-running code can make this tab unresponsive.</p>
+        </section>
       </section>
 
       <section class="workbench practice-view" id="practiceView" aria-label="Practice workspace" hidden>
