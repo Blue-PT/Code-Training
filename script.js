@@ -9,7 +9,8 @@ const CHALLENGES = {
       description: 'Print the exact words <code>Hello, World!</code> to the console.',
       hint: 'Lua uses print(...) to write a line. Put the text in quotes.',
       expected: "Hello, World!",
-      starter: 'print("Hello, World!")',
+      starterCode: "-- Write your solution here",
+      solution: 'print("Hello, World!")',
       check(code) {
         if (!/\bprint\s*\(/i.test(code)) return fail("Use print() to send text to the console.");
         const text = extractLuaStrings(code);
@@ -22,7 +23,8 @@ const CHALLENGES = {
       description: 'Create a local variable named <code>hero</code> with the value <code>Nova</code>, then print <code>Hello, Nova!</code>',
       hint: 'In Lua, local values are declared with local. Concatenate strings with ..',
       expected: "Hello, Nova!",
-      starter: 'local hero = "Nova"\nprint("Hello, " .. hero .. "!")',
+      starterCode: "-- Write your solution here",
+      solution: 'local hero = "Nova"\nprint("Hello, " .. hero .. "!")',
       check(code) {
         if (!/\blocal\s+hero\s*=\s*["']Nova["']/i.test(code)) return fail('Declare local hero = "Nova" first.');
         if (!/\bprint\s*\(/i.test(code)) return fail("Use print() to show the greeting.");
@@ -35,7 +37,8 @@ const CHALLENGES = {
       description: "Use a Lua <code>for</code> loop to print the numbers <code>1</code>, <code>2</code>, and <code>3</code> on separate lines.",
       hint: "A numeric Lua loop looks like for i = 1, 3 do ... end.",
       expected: "1\n2\n3",
-      starter: 'for i = 1, 3 do\n  print(i)\nend',
+      starterCode: "-- Write your solution here",
+      solution: "for i = 1, 3 do\n  print(i)\nend",
       check(code) {
         if (!/\bfor\s+\w+\s*=\s*1\s*,\s*3\s+do\b/i.test(code)) return fail("Create a for loop from 1 through 3.");
         if (!/\bend\b/i.test(code)) return fail("A Lua for loop needs an end.");
@@ -46,9 +49,10 @@ const CHALLENGES = {
     {
       id: "lua-double", title: "Double Function", difficulty: "Challenge", xp: 35,
       description: "Define <code>double(n)</code>, return <code>n * 2</code>, and print <code>double(7)</code>.",
-      hint: "Use function double(n) ... return ... end, then print(double(7)).",
+      hint: "Define a function with one parameter, return a calculated value, then call it with 7.",
       expected: "14",
-      starter: 'function double(n)\n  return n * 2\nend\n\nprint(double(7))',
+      starterCode: "-- Write your solution here",
+      solution: "function double(n)\n  return n * 2\nend\n\nprint(double(7))",
       check(code) {
         if (!/\bfunction\s+double\s*\(\s*n\s*\)/i.test(code)) return fail("Define a function named double with one parameter named n.");
         if (!/\breturn\s+n\s*\*\s*2\b/i.test(code)) return fail("The function should return n * 2.");
@@ -64,7 +68,8 @@ const CHALLENGES = {
       description: 'Print the exact words <code>Hello, Python!</code> to the console.',
       hint: "Python uses print() and either single or double quotes.",
       expected: "Hello, Python!",
-      starter: 'print("Hello, Python!")',
+      starterCode: "# Write your solution here",
+      solution: 'print("Hello, Python!")',
       check(code) {
         if (!/\bprint\s*\(/i.test(code)) return fail("Use print() to send text to the console.");
         const text = extractPythonStrings(code);
@@ -75,9 +80,10 @@ const CHALLENGES = {
     {
       id: "python-banner", title: "F-String Banner", difficulty: "Warmup", xp: 20,
       description: 'Create <code>name = "Blue"</code>, then print <code>Welcome, Blue</code> using an f-string.',
-      hint: "Try name = \"Blue\" and print(f\"Welcome, {name}\").",
+      hint: "Prefix the string with f so Python substitutes the value inside its braces.",
       expected: "Welcome, Blue",
-      starter: 'name = "Blue"\nprint(f"Welcome, {name}")',
+      starterCode: "# Write your solution here",
+      solution: 'name = "Blue"\nprint(f"Welcome, {name}")',
       check(code) {
         if (!/\bname\s*=\s*["']Blue["']/i.test(code)) return fail('Set name equal to "Blue".');
         if (!/\bprint\s*\(\s*f["']Welcome,\s*\{name\}["']\s*\)/i.test(code)) return fail("Use an f-string inside print() to display Welcome, Blue.");
@@ -87,9 +93,10 @@ const CHALLENGES = {
     {
       id: "python-adder", title: "Adder Function", difficulty: "Builder", xp: 30,
       description: "Define <code>add(a, b)</code> that returns <code>a + b</code>, then print <code>add(4, 6)</code>.",
-      hint: "Use def add(a, b):, indent the return statement, and print(add(4, 6)).",
+      hint: "Define a function with two parameters, indent its return statement, and call it with 4 and 6.",
       expected: "10",
-      starter: 'def add(a, b):\n  return a + b\n\nprint(add(4, 6))',
+      starterCode: "# Write your solution here",
+      solution: "def add(a, b):\n  return a + b\n\nprint(add(4, 6))",
       check(code) {
         if (!/\bdef\s+add\s*\(\s*a\s*,\s*b\s*\)\s*:/i.test(code)) return fail("Define add(a, b) with a colon.");
         if (!/\breturn\s+a\s*\+\s*b\b/i.test(code)) return fail("The add function should return a + b.");
@@ -104,7 +111,8 @@ const CHALLENGES = {
       description: 'Log the exact words <code>Hello, JS!</code> with <code>console.log()</code>.',
       hint: "Use console.log(...); and quote the text.",
       expected: "Hello, JS!",
-      starter: 'console.log("Hello, JS!");',
+      starterCode: "// Write your solution here",
+      solution: 'console.log("Hello, JS!");',
       check(code) {
         if (!/\bconsole\s*\.\s*log\s*\(/i.test(code)) return fail("Use console.log() to write to the console.");
         const text = extractJSStrings(code);
@@ -115,9 +123,10 @@ const CHALLENGES = {
     {
       id: "js-square", title: "Square Arrow", difficulty: "Warmup", xp: 20,
       description: 'Create <code>square</code> as an arrow function that returns <code>n * n</code>, then log <code>square(5)</code>.',
-      hint: "Try const square = n => n * n; and console.log(square(5));",
+      hint: "An arrow function can take n and return its square. Log the function's result for 5.",
       expected: "25",
-      starter: 'const square = n => n * n;\nconsole.log(square(5));',
+      starterCode: "// Write your solution here",
+      solution: "const square = n => n * n;\nconsole.log(square(5));",
       check(code) {
         if (!/\b(?:const|let|var)\s+square\s*=\s*(?:n\s*=>\s*n\s*\*\s*n|\(\s*n\s*\)\s*=>\s*n\s*\*\s*n)\s*;?/i.test(code)) return fail("Create a square arrow function using n => n * n.");
         if (!/\bconsole\s*\.\s*log\s*\(\s*square\s*\(\s*5\s*\)\s*\)\s*;?/i.test(code)) return fail("Log the result of square(5).");
@@ -127,9 +136,10 @@ const CHALLENGES = {
     {
       id: "js-double-array", title: "Double Array", difficulty: "Builder", xp: 30,
       description: 'Transform <code>[1, 2, 3]</code> with <code>map</code> so each number is doubled, then log the result.',
-      hint: "Use [1, 2, 3].map(n => n * 2); and log the returned array.",
+      hint: "Use map to transform each array value, then log the transformed array.",
       expected: "[ 2, 4, 6 ]",
-      starter: 'const doubled = [1, 2, 3].map(n => n * 2);\nconsole.log(doubled);',
+      starterCode: "// Write your solution here",
+      solution: "const doubled = [1, 2, 3].map(n => n * 2);\nconsole.log(doubled);",
       check(code) {
         if (!/\[\s*1\s*,\s*2\s*,\s*3\s*\]\s*\.map\s*\(\s*(?:n\s*=>\s*n\s*\*\s*2|\(?\s*n\s*\)?\s*=>\s*n\s*\*\s*2)\s*\)/i.test(code)) return fail("Map [1, 2, 3] with n => n * 2.");
         if (!/\bconsole\s*\.\s*log\s*\(/i.test(code)) return fail("Log the resulting doubled array.");
@@ -177,9 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
 function cacheElements() {
   [
     "workbench","missionContent","challengeIndex","difficultyTag","rewardTag","completionMark","challengeTitle",
-    "challengeDescription","expectedOutput","hintButton","hintContent","hintText","previousChallenge","nextChallenge",
+    "challengeDescription","expectedOutput","hintButton","hintContent","hintText","revealSolution","solutionReveal","previousChallenge","nextChallenge",
     "challengeDots","fileName","codeEditor","lineGutter","resetCode","copyCode","runButton","runShortcut",
-    "consoleStatus","consoleOutput","consoleFeedback","nextSuccessButton","xpText","levelText","levelRing",
+    "consoleStatus","consoleOutput","consoleFeedback","nextSuccessButton","xpPill","xpText","levelText","levelRing",
     "xpProgressText","streakCount","challengesButton","customizeButton","challengeDrawer","drawerScrim","closeDrawer",
     "drawerTitle","drawerLanguage","challengeList","customizePopover","popoverBackdrop","closeCustomize",
     "accentSwatches","resetProgress","toastRegion","copyExpected"
@@ -265,6 +275,7 @@ function bindEvents() {
   els.nextChallenge.addEventListener("click", () => moveChallenge(1));
   els.nextSuccessButton.addEventListener("click", () => moveChallenge(1));
   els.hintButton.addEventListener("click", toggleHint);
+  els.revealSolution.addEventListener("click", toggleSolutionReveal);
   els.challengesButton.addEventListener("click", openDrawer);
   els.closeDrawer.addEventListener("click", closeDrawer);
   els.drawerScrim.addEventListener("click", closeDrawer);
@@ -328,7 +339,11 @@ function renderChallenge(animate = false) {
     els.nextChallenge.disabled = index === catalog.length - 1;
     els.hintButton.setAttribute("aria-expanded", "false");
     els.hintContent.classList.remove("open");
-    els.codeEditor.value = state.drafts[challenge.id] ?? challenge.starter;
+    els.revealSolution.setAttribute("aria-expanded", "false");
+    els.revealSolution.textContent = "Reveal Solution";
+    els.solutionReveal.hidden = true;
+    els.solutionReveal.textContent = "";
+    els.codeEditor.value = state.drafts[challenge.id] ?? challenge.starterCode;
     els.consoleStatus.textContent = "Ready";
     els.consoleStatus.className = "console-status";
     els.consoleOutput.textContent = "Your output will appear here.";
@@ -450,7 +465,7 @@ function saveDraft() {
 function resetDraft() {
   const challenge = activeChallenge();
   delete state.drafts[challenge.id];
-  els.codeEditor.value = challenge.starter;
+  els.codeEditor.value = challenge.starterCode;
   saveState();
   els.consoleStatus.textContent = "Ready";
   els.consoleStatus.className = "console-status";
@@ -486,6 +501,7 @@ function runChallenge() {
   els.consoleOutput.textContent = "Checking your solution…";
   els.consoleFeedback.textContent = "";
   els.nextSuccessButton.classList.remove("show");
+  playChime("run");
   runTimeout = setTimeout(() => {
     let result;
     try {
@@ -501,6 +517,10 @@ function runChallenge() {
       els.consoleFeedback.textContent = result.message;
       els.consoleFeedback.className = "console-feedback success";
       els.nextSuccessButton.classList.toggle("show", state.activeIndex[state.activeLanguage] < CHALLENGES[state.activeLanguage].length - 1);
+      els.consoleStatus.classList.add("celebrating");
+      celebrateProgress();
+      burstSparkles();
+      playChime("pass");
       completeChallenge(challenge);
     } else {
       els.consoleStatus.textContent = "Try again";
@@ -526,7 +546,6 @@ function completeChallenge(challenge) {
   saveState();
   renderProgress();
   renderDrawer();
-  playChime();
   showToast(`Challenge complete · +${challenge.xp} XP`);
 }
 
@@ -561,6 +580,45 @@ function toggleHint() {
   const open = els.hintButton.getAttribute("aria-expanded") !== "true";
   els.hintButton.setAttribute("aria-expanded", String(open));
   els.hintContent.classList.toggle("open", open);
+}
+
+function toggleSolutionReveal() {
+  const revealed = els.revealSolution.getAttribute("aria-expanded") !== "true";
+  const challenge = activeChallenge();
+  els.revealSolution.setAttribute("aria-expanded", String(revealed));
+  els.revealSolution.textContent = revealed ? "Hide Solution" : "Reveal Solution";
+  els.solutionReveal.hidden = !revealed;
+  els.solutionReveal.textContent = revealed ? challenge.solution : "";
+}
+
+function celebrateProgress() {
+  els.xpPill.classList.remove("xp-celebrating");
+  void els.xpPill.offsetWidth;
+  els.xpPill.classList.add("xp-celebrating");
+  els.levelRing.classList.remove("progress-celebrating");
+  void els.levelRing.offsetWidth;
+  els.levelRing.classList.add("progress-celebrating");
+  setTimeout(() => {
+    els.xpPill.classList.remove("xp-celebrating");
+    els.levelRing.classList.remove("progress-celebrating");
+  }, 900);
+}
+
+function burstSparkles() {
+  const positions = [
+    ["-16px", "-10px"], ["-9px", "-19px"], ["2px", "-22px"],
+    ["13px", "-17px"], ["20px", "-7px"], ["9px", "4px"]
+  ];
+  positions.forEach(([x, y], index) => {
+    const sparkle = document.createElement("span");
+    sparkle.className = "pass-sparkle";
+    sparkle.setAttribute("aria-hidden", "true");
+    sparkle.style.setProperty("--spark-x", x);
+    sparkle.style.setProperty("--spark-y", y);
+    sparkle.style.setProperty("--spark-delay", `${index * 24}ms`);
+    els.consoleStatus.appendChild(sparkle);
+    setTimeout(() => sparkle.remove(), 760);
+  });
 }
 
 function openDrawer() {
@@ -685,24 +743,30 @@ function showToast(message) {
 }
 
 let audioContext = null;
-function playChime() {
+function playChime(kind) {
   if (!state.soundEnabled) return;
   try {
     audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
     const now = audioContext.currentTime;
-    [659.25, 783.99].forEach((frequency, index) => {
+    const notes = kind === "run" ? [523.25] : [659.25, 783.99];
+    notes.forEach((frequency, index) => {
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
       oscillator.type = "sine";
       oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, now + index * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.025, now + index * 0.08 + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.08 + 0.16);
+      const start = now + index * 0.08;
+      const duration = kind === "run" ? 0.09 : 0.16;
+      const volume = kind === "run" ? 0.008 : 0.025;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(gain).connect(audioContext.destination);
-      oscillator.start(now + index * 0.08);
-      oscillator.stop(now + index * 0.08 + 0.18);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.02);
     });
-  } catch {}
+  } catch (error) {
+    if (error.name !== "NotAllowedError" && error.name !== "InvalidStateError") console.warn("Audio feedback unavailable.", error);
+  }
 }
 
 function pass(output, message) { return { success: true, output, message }; }
