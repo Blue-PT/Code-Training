@@ -1,17 +1,21 @@
 # Code Training
 
-Code Training is a quiet, zero-dependency coding practice workspace for Lua, Python, and JavaScript. It runs entirely in the browser and is designed for GitHub Pages.
+Code Training is a friendly, zero-dependency learning website for people discovering code. It runs entirely in the browser and is designed for GitHub Pages.
 
 ## Features
 
-- Lua, Python, and JavaScript challenge tracks
-- Local draft saving, XP, levels, streaks, and challenge completion
+- Home, Learn, Practice, Languages, and My Progress areas with in-page navigation
+- A 12-lesson beginner course organized into four levels
+- Starter challenge tracks for Lua, Python, JavaScript, TypeScript, Ruby, Go, Rust, Java, C, C++, C#, PHP, and Swift
+- Local draft saving, XP, course completion, levels, streaks, and challenge completion
 - Light, dark, and system themes with six accent colors
 - Compact, default, and comfortable text scales
 - Split and focus layouts
 - Fluid or reduced motion
-- Optional soft Web Audio success chime
+- Optional soft Web Audio run and success chimes
 - Keyboard-friendly challenge navigation and code editor
+
+The challenge checker looks for the expected language syntax and patterns, then displays the challenge's sample output. It does not execute arbitrary user code or require language runtimes.
 
 ## Run locally
 
@@ -35,6 +39,7 @@ Open `http://localhost:8080`. No build, package installation, or generated asset
 | Shortcut | Action |
 | --- | --- |
 | `Cmd/Ctrl + Enter` | Run and check the current solution |
+| `Cmd/Ctrl + K` | Open Languages and focus search |
 | `Tab` | Insert two spaces in the editor |
 | `Escape` | Close a drawer or popover |
 

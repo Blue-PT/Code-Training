@@ -149,6 +149,146 @@ const CHALLENGES = {
   ]
 };
 
+const CORE_LANGUAGE_INFO = [
+  { id: "lua", name: "Lua", extension: "lua", icon: "λ", color: "lua", description: "Lightweight, playful, and a lovely way to meet programming.", example: 'print("Hello!")', examples: { hello: 'print("Hello!")', variable: 'local score = 10\nprint(score)', condition: 'if score >= 10 then\n  print("Great!")\nend', loop: 'for i = 1, 3 do\n  print(i)\nend', function: 'local function double(n)\n  return n * 2\nend', collection: 'local colors = {"rose", "sage"}' } },
+  { id: "python", name: "Python", extension: "py", icon: "Py", color: "python", description: "Friendly, readable, and used for everything from art to AI.", example: 'print("Hello!")', examples: { hello: 'print("Hello!")', variable: 'score = 10\nprint(score)', condition: 'if score >= 10:\n  print("Great!")', loop: 'for i in range(1, 4):\n  print(i)', function: 'def double(n):\n  return n * 2', collection: 'colors = ["rose", "sage"]' } },
+  { id: "js", name: "JavaScript", extension: "js", icon: "JS", color: "javascript", description: "Bring ideas to life on the web, one interaction at a time.", example: 'console.log("Hello!")', examples: { hello: 'console.log("Hello!")', variable: 'const score = 10;\nconsole.log(score);', condition: 'if (score >= 10) {\n  console.log("Great!");\n}', loop: 'for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}', function: 'function double(n) {\n  return n * 2;\n}', collection: 'const colors = ["rose", "sage"];' } }
+];
+
+const ADDITIONAL_LANGUAGE_INFO = [
+  {
+    id: "typescript", name: "TypeScript", extension: "ts", icon: "TS", color: "typescript", description: "JavaScript with helpful types that make bigger ideas easier to shape.",
+    hello: 'console.log("Hello, TypeScript!");', helloOutput: "Hello, TypeScript!", helloTokens: ['console.log("Hello, TypeScript!")'],
+    variable: 'const name: string = "TypeScript";\nconsole.log(`Hi, ${name}!`);', variableOutput: "Hi, TypeScript!", variableTokens: ['const name: string = "TypeScript"', 'console.log(`Hi, ${name}!`)'],
+    examples: { hello: 'console.log("Hello!")', variable: 'const score: number = 10;\nconsole.log(score);', condition: 'if (score >= 10) {\n  console.log("Great!");\n}', loop: 'for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}', function: 'function double(n: number): number {\n  return n * 2;\n}', collection: 'const colors: string[] = ["rose", "sage"];' }
+  },
+  {
+    id: "ruby", name: "Ruby", extension: "rb", icon: "Rb", color: "ruby", description: "Expressive and welcoming, with a focus on making code feel natural.",
+    hello: 'puts "Hello, Ruby!"', helloOutput: "Hello, Ruby!", helloTokens: ['puts "Hello, Ruby!"'],
+    variable: 'name = "Ruby"\nputs "Hi, #{name}!"', variableOutput: "Hi, Ruby!", variableTokens: ['name = "Ruby"', 'puts "Hi, #{name}!"'],
+    examples: { hello: 'puts "Hello!"', variable: 'score = 10\nputs score', condition: 'if score >= 10\n  puts "Great!"\nend', loop: '3.times do |i|\n  puts i + 1\nend', function: 'def double(n)\n  n * 2\nend', collection: 'colors = ["rose", "sage"]' }
+  },
+  {
+    id: "go", name: "Go", extension: "go", icon: "Go", color: "go", description: "A clear, fast language for building dependable tools and services.",
+    hello: 'package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("Hello, Go!")\n}', helloOutput: "Hello, Go!", helloTokens: ['package main', 'func main()', 'fmt.Println("Hello, Go!")'],
+    variable: 'package main\n\nimport "fmt"\n\nfunc main() {\n  name := "Go"\n  fmt.Printf("Hi, %s!\\n", name)\n}', variableOutput: "Hi, Go!", variableTokens: ['name := "Go"', 'fmt.Printf("Hi, %s!\\n", name)'],
+    examples: { hello: 'fmt.Println("Hello!")', variable: 'score := 10\nfmt.Println(score)', condition: 'if score >= 10 {\n  fmt.Println("Great!")\n}', loop: 'for i := 1; i <= 3; i++ {\n  fmt.Println(i)\n}', function: 'func double(n int) int {\n  return n * 2\n}', collection: 'colors := []string{"rose", "sage"}' }
+  },
+  {
+    id: "rust", name: "Rust", extension: "rs", icon: "Rs", color: "rust", description: "A thoughtful language for writing fast, reliable programs.",
+    hello: 'fn main() {\n  println!("Hello, Rust!");\n}', helloOutput: "Hello, Rust!", helloTokens: ['fn main()', 'println!("Hello, Rust!")'],
+    variable: 'fn main() {\n  let name = "Rust";\n  println!("Hi, {}!", name);\n}', variableOutput: "Hi, Rust!", variableTokens: ['let name = "Rust"', 'println!("Hi, {}!", name)'],
+    examples: { hello: 'println!("Hello!")', variable: 'let score = 10;\nprintln!("{}", score);', condition: 'if score >= 10 {\n  println!("Great!");\n}', loop: 'for i in 1..=3 {\n  println!("{}", i);\n}', function: 'fn double(n: i32) -> i32 {\n  n * 2\n}', collection: 'let colors = ["rose", "sage"];' }
+  },
+  {
+    id: "java", name: "Java", extension: "java", icon: "Jv", color: "java", description: "A versatile classic for apps, games, and big ideas.",
+    hello: 'class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, Java!");\n  }\n}', helloOutput: "Hello, Java!", helloTokens: ['class Main', 'public static void main', 'System.out.println("Hello, Java!")'],
+    variable: 'class Main {\n  public static void main(String[] args) {\n    String name = "Java";\n    System.out.println("Hi, " + name + "!");\n  }\n}', variableOutput: "Hi, Java!", variableTokens: ['String name = "Java"', 'System.out.println("Hi, " + name + "!")'],
+    examples: { hello: 'System.out.println("Hello!");', variable: 'int score = 10;\nSystem.out.println(score);', condition: 'if (score >= 10) {\n  System.out.println("Great!");\n}', loop: 'for (int i = 1; i <= 3; i++) {\n  System.out.println(i);\n}', function: 'static int doubleIt(int n) {\n  return n * 2;\n}', collection: 'String[] colors = {"rose", "sage"};' }
+  },
+  {
+    id: "c", name: "C", extension: "c", icon: "C", color: "c", description: "Get close to the fundamentals and see how computers think.",
+    hello: '#include <stdio.h>\n\nint main(void) {\n  printf("Hello, C!\\n");\n  return 0;\n}', helloOutput: "Hello, C!", helloTokens: ['#include <stdio.h>', 'int main(void)', 'printf("Hello, C!\\n")', 'return 0;'],
+    variable: '#include <stdio.h>\n\nint main(void) {\n  char name[] = "C";\n  printf("Hi, %s!\\n", name);\n  return 0;\n}', variableOutput: "Hi, C!", variableTokens: ['char name[] = "C"', 'printf("Hi, %s!\\n", name)'],
+    examples: { hello: 'printf("Hello!\\n");', variable: 'int score = 10;\nprintf("%d\\n", score);', condition: 'if (score >= 10) {\n  puts("Great!");\n}', loop: 'for (int i = 1; i <= 3; i++) {\n  printf("%d\\n", i);\n}', function: 'int double_it(int n) {\n  return n * 2;\n}', collection: 'int colors[] = {1, 2, 3};' }
+  },
+  {
+    id: "cpp", name: "C++", extension: "cpp", icon: "C+", color: "cpp", description: "A flexible language for creative apps, games, and high-performance tools.",
+    hello: '#include <iostream>\n\nint main() {\n  std::cout << "Hello, C++!" << std::endl;\n  return 0;\n}', helloOutput: "Hello, C++!", helloTokens: ['#include <iostream>', 'int main()', 'std::cout << "Hello, C++!"'],
+    variable: '#include <iostream>\n#include <string>\n\nint main() {\n  std::string name = "C++";\n  std::cout << "Hi, " << name << "!" << std::endl;\n}', variableOutput: "Hi, C++!", variableTokens: ['std::string name = "C++"', 'std::cout << "Hi, " << name << "!"'],
+    examples: { hello: 'std::cout << "Hello!" << std::endl;', variable: 'int score = 10;\nstd::cout << score << std::endl;', condition: 'if (score >= 10) {\n  std::cout << "Great!" << std::endl;\n}', loop: 'for (int i = 1; i <= 3; i++) {\n  std::cout << i << std::endl;\n}', function: 'int doubleIt(int n) {\n  return n * 2;\n}', collection: 'int colors[] = {1, 2, 3};' }
+  },
+  {
+    id: "csharp", name: "C#", extension: "cs", icon: "C#", color: "csharp", description: "A polished, modern language for games, apps, and creative software.",
+    hello: 'using System;\n\nclass Program {\n  static void Main() {\n    Console.WriteLine("Hello, C#!");\n  }\n}', helloOutput: "Hello, C#!", helloTokens: ['using System;', 'static void Main()', 'Console.WriteLine("Hello, C#!")'],
+    variable: 'using System;\n\nclass Program {\n  static void Main() {\n    string name = "C#";\n    Console.WriteLine($"Hi, {name}!");\n  }\n}', variableOutput: "Hi, C#!", variableTokens: ['string name = "C#"', 'Console.WriteLine($"Hi, {name}!")'],
+    examples: { hello: 'Console.WriteLine("Hello!");', variable: 'int score = 10;\nConsole.WriteLine(score);', condition: 'if (score >= 10) {\n  Console.WriteLine("Great!");\n}', loop: 'for (int i = 1; i <= 3; i++) {\n  Console.WriteLine(i);\n}', function: 'static int Double(int n) {\n  return n * 2;\n}', collection: 'string[] colors = { "rose", "sage" };' }
+  },
+  {
+    id: "php", name: "PHP", extension: "php", icon: "php", color: "php", description: "A friendly way to build websites that respond to people.",
+    hello: '<?php\necho "Hello, PHP!";\n?>', helloOutput: "Hello, PHP!", helloTokens: ['<?php', 'echo "Hello, PHP!"'],
+    variable: '<?php\n$name = "PHP";\necho "Hi, $name!";\n?>', variableOutput: "Hi, PHP!", variableTokens: ['$name = "PHP"', 'echo "Hi, $name!"'],
+    examples: { hello: 'echo "Hello!";', variable: '$score = 10;\necho $score;', condition: 'if ($score >= 10) {\n  echo "Great!";\n}', loop: 'for ($i = 1; $i <= 3; $i++) {\n  echo $i;\n}', function: 'function doubleIt($n) {\n  return $n * 2;\n}', collection: '$colors = ["rose", "sage"];' }
+  },
+  {
+    id: "swift", name: "Swift", extension: "swift", icon: "Sw", color: "swift", description: "A modern, expressive language for apps and playful experiments.",
+    hello: 'print("Hello, Swift!")', helloOutput: "Hello, Swift!", helloTokens: ['print("Hello, Swift!")'],
+    variable: 'let name = "Swift"\nprint("Hi, \\(name)!")', variableOutput: "Hi, Swift!", variableTokens: ['let name = "Swift"', 'print("Hi, \\(name)!")'],
+    examples: { hello: 'print("Hello!")', variable: 'let score = 10\nprint(score)', condition: 'if score >= 10 {\n  print("Great!")\n}', loop: 'for i in 1...3 {\n  print(i)\n}', function: 'func double(_ n: Int) -> Int {\n  n * 2\n}', collection: 'let colors = ["rose", "sage"]' }
+  }
+];
+
+const LANGUAGE_INFO = [
+  ...CORE_LANGUAGE_INFO,
+  ...ADDITIONAL_LANGUAGE_INFO.map(({ hello, helloOutput, helloTokens, variable, variableOutput, variableTokens, ...info }) => info)
+];
+
+for (const language of ADDITIONAL_LANGUAGE_INFO) {
+  CHALLENGES[language.id] = [
+    {
+      id: `${language.id}-hello`, title: `Hello, ${language.name}!`, difficulty: "Starter", xp: 15,
+      description: `Write a tiny ${language.name} program that displays <code>${escapeHTML(language.helloOutput)}</code>.`,
+      hint: `Start with the familiar shape of a ${language.name} program, then make it display the greeting.`,
+      expected: language.helloOutput,
+      starterCode: getLanguageStarter(language),
+      solution: language.hello,
+      check(code) {
+        return hasCodeSnippets(code, language.helloTokens)
+          ? pass(language.helloOutput, `Your first ${language.name} program is alive!`)
+          : fail(`Add the ${language.name} program structure and a line that prints "${language.helloOutput}".`);
+      }
+    },
+    {
+      id: `${language.id}-variable`, title: "Meet a Variable", difficulty: "Warmup", xp: 20,
+      description: `Store <code>${language.name}</code> in a variable named <code>name</code>, then display <code>${escapeHTML(language.variableOutput)}</code>.`,
+      hint: "Give a value a name, then use that name when you build the greeting.",
+      expected: language.variableOutput,
+      starterCode: getLanguageStarter(language),
+      solution: language.variable,
+      check(code) {
+        return hasCodeSnippets(code, language.variableTokens)
+          ? pass(language.variableOutput, `You gave your ${language.name} program a little memory.`)
+          : fail(`Create the name variable and use it to display "${language.variableOutput}".`);
+      }
+    }
+  ];
+}
+
+const COURSE_LEVELS = [
+  {
+    id: "first-steps", title: "First steps", subtitle: "Get comfortable with code", tone: "mint",
+    lessons: [
+      { id: "hello", title: "Say hello to code", time: "3 min", concept: "hello", body: "Programs are just instructions. This one asks your computer to say hello. Different languages have their own accent, but the idea is the same: give a clear instruction, and the computer follows it." },
+      { id: "variables", title: "Give a value a name", time: "4 min", concept: "variable", body: "A variable is a small labeled box for information. You choose a name, put a value inside, and use that name later. Names make programs easier to read and change." },
+      { id: "types", title: "Numbers and words", time: "4 min", concept: "variable", body: "Code works with different kinds of information. Numbers can be added; words (often called strings) can be combined. Keeping values in variables makes those operations reusable." }
+    ]
+  },
+  {
+    id: "make-decisions", title: "Make decisions", subtitle: "Teach your code to choose", tone: "peach",
+    lessons: [
+      { id: "conditions", title: "If this, then that", time: "5 min", concept: "condition", body: "A condition lets a program choose what to do. It asks a true-or-false question, then runs a block only when the answer is yes. This is how programs respond to different situations." },
+      { id: "comparisons", title: "Ask better questions", time: "4 min", concept: "condition", body: "Comparisons check whether values are equal, bigger, or smaller. Combine a comparison with an if statement to make your program react to its data." },
+      { id: "practice-choices", title: "Put choices together", time: "5 min", concept: "condition", body: "Programs can chain choices together. Start with one condition, then add another path for everything else. Small choices are the building blocks of interactive apps and games." }
+    ]
+  },
+  {
+    id: "repeat-and-reuse", title: "Repeat and reuse", subtitle: "Build with loops and functions", tone: "lavender",
+    lessons: [
+      { id: "loops", title: "Let loops do the repeating", time: "5 min", concept: "loop", body: "When you need to do something several times, a loop saves you from writing the same instruction again and again. A counter can keep track of each turn." },
+      { id: "collections", title: "Keep things in a list", time: "5 min", concept: "collection", body: "A collection stores related values together. Instead of naming every color or score separately, put them in a list and work through the items one at a time." },
+      { id: "functions", title: "Make your own tool", time: "6 min", concept: "function", body: "A function is a named recipe. Write the steps once, give the recipe a name, and call it whenever you need it. Functions keep programs tidy and make ideas reusable." }
+    ]
+  },
+  {
+    id: "tiny-projects", title: "Make something", subtitle: "Put your new tools to work", tone: "blue",
+    lessons: [
+      { id: "combine", title: "Combine your building blocks", time: "6 min", concept: "function", body: "Real programs combine variables, decisions, repetition, and functions. You do not need a big idea: small programs are the best place to practice how the pieces fit together." },
+      { id: "debug", title: "Debug with curiosity", time: "4 min", concept: "condition", body: "Errors are clues, not failures. Read the message, check one small thing at a time, and try again. Debugging is simply the habit of asking your code what happened." },
+      { id: "next-idea", title: "Your next idea", time: "5 min", concept: "collection", body: "You have the foundations to make a tiny project of your own. Pick a language, start with one clear instruction, and keep adding small ideas. That is how every good program begins." }
+    ]
+  }
+];
+
 const DEFAULT_STATE = {
   xp: 0,
   level: 1,
@@ -157,8 +297,10 @@ const DEFAULT_STATE = {
   lastSolvedDate: "",
   completed: {},
   activeLanguage: "lua",
-  activeIndex: { lua: 0, python: 0, js: 0 },
+  activeIndex: Object.fromEntries(LANGUAGE_INFO.map(language => [language.id, 0])),
   drafts: {},
+  completedLessons: {},
+  activeLesson: "hello",
   theme: "light",
   accent: "graphite",
   fontScale: "default",
@@ -170,6 +312,8 @@ const DEFAULT_STATE = {
 let state = loadState();
 let runTimeout = null;
 let resetConfirmTimer = null;
+let currentView = "homeView";
+let activeLesson = "hello";
 
 const els = {};
 
@@ -178,8 +322,9 @@ document.addEventListener("DOMContentLoaded", () => {
   migrateAndApplyState();
   bindEvents();
   renderAll();
+  const requestedView = window.location.hash.slice(1);
+  navigateTo(isKnownView(requestedView) ? requestedView : "homeView", { updateHistory: false });
   requestAnimationFrame(() => {
-    updateSegmentedThumb(document.querySelector(".language-switcher"));
     document.querySelectorAll(".setting-segment").forEach(updateSegmentedThumb);
   });
 });
@@ -192,7 +337,11 @@ function cacheElements() {
     "consoleStatus","consoleOutput","consoleFeedback","nextSuccessButton","xpPill","xpText","levelText","levelRing",
     "xpProgressText","streakCount","challengesButton","customizeButton","challengeDrawer","drawerScrim","closeDrawer",
     "drawerTitle","drawerLanguage","challengeList","customizePopover","popoverBackdrop","closeCustomize",
-    "accentSwatches","resetProgress","toastRegion","copyExpected"
+    "accentSwatches","resetProgress","toastRegion","copyExpected","languageSelect","homeView","learnView",
+    "languageView","progressView","practiceView","courseModules","lessonPanel","courseProgressText","mobileNavSelect",
+    "courseProgressFill","courseProgressPercent","languageGrid","languageSearch","homeProgressTitle",
+    "homeProgressSummary","progressXp","progressLevel","progressStreak","progressChallenges",
+    "progressNextTitle","progressNextText","completedChallengeList"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -227,10 +376,15 @@ function saveState() {
 }
 
 function migrateAndApplyState() {
-  if (!["lua","python","js"].includes(state.activeLanguage)) state.activeLanguage = "lua";
-  for (const key of Object.keys(DEFAULT_STATE.activeIndex)) {
+  if (!CHALLENGES[state.activeLanguage]) state.activeLanguage = "lua";
+  for (const language of LANGUAGE_INFO) {
+    const key = language.id;
     if (!Number.isInteger(state.activeIndex[key])) state.activeIndex[key] = 0;
+    state.activeIndex[key] = clamp(state.activeIndex[key], 0, CHALLENGES[key].length - 1);
   }
+  if (!COURSE_LEVELS.some(level => level.lessons.some(lesson => lesson.id === state.activeLesson))) state.activeLesson = "hello";
+  activeLesson = state.activeLesson;
+  state.completedLessons = state.completedLessons && typeof state.completedLessons === "object" ? state.completedLessons : {};
   applyAppearance();
   updateDailyStreak();
   saveState();
@@ -242,14 +396,34 @@ function applyAppearance() {
   root.dataset.accent = state.accent;
   root.dataset.fontScale = state.fontScale;
   root.dataset.motion = state.motionMode;
-  els.workbench.classList.toggle("focus-mode", state.layoutMode === "focus");
+  els.practiceView.classList.toggle("focus-mode", state.layoutMode === "focus");
   const dark = state.theme === "dark" || (state.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0b0b0d" : "#f5f5f7");
 }
 
 function bindEvents() {
-  document.querySelectorAll(".language-switcher .segmented-button").forEach(button => {
-    button.addEventListener("click", () => switchLanguage(button.dataset.language));
+  document.querySelectorAll(".nav-link, [data-go]").forEach(button => {
+    button.addEventListener("click", () => navigateTo(button.dataset.view || button.dataset.go));
+  });
+  els.languageSelect.addEventListener("change", () => switchLanguage(els.languageSelect.value));
+  els.mobileNavSelect.addEventListener("change", () => navigateTo(els.mobileNavSelect.value));
+  els.languageSearch.addEventListener("input", renderLanguageCards);
+  els.languageGrid.addEventListener("click", event => {
+    const button = event.target.closest("[data-open-language]");
+    if (!button) return;
+    switchLanguage(button.dataset.openLanguage);
+    navigateTo("practiceView");
+  });
+  els.courseModules.addEventListener("click", event => {
+    const button = event.target.closest("[data-lesson-id]");
+    if (!button) return;
+    selectLesson(button.dataset.lessonId);
+  });
+  els.lessonPanel.addEventListener("click", event => {
+    if (event.target.closest("[data-complete-lesson]")) completeLesson();
+    if (event.target.closest("[data-practice-lesson]")) navigateTo("practiceView");
+    const next = event.target.closest("[data-next-lesson]");
+    if (next) selectNextLesson();
   });
   document.querySelectorAll(".setting-segment").forEach(segment => {
     segment.querySelectorAll(".segmented-button").forEach(button => {
@@ -284,10 +458,26 @@ function bindEvents() {
   els.popoverBackdrop.addEventListener("click", closeCustomize);
   els.resetProgress.addEventListener("click", handleResetProgress);
   document.querySelector(".brand").addEventListener("click", event => {
-    event.preventEventDefault?.();
+    event.preventDefault();
+    navigateTo("homeView");
   });
   window.addEventListener("resize", () => {
     document.querySelectorAll(".segmented").forEach(updateSegmentedThumb);
+  });
+  window.addEventListener("hashchange", () => {
+    const view = window.location.hash.slice(1);
+    if (isKnownView(view)) navigateTo(view, { updateHistory: false });
+  });
+  window.addEventListener("popstate", () => {
+    const view = window.location.hash.slice(1);
+    if (isKnownView(view)) navigateTo(view, { updateHistory: false });
+  });
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      navigateTo("languageView");
+      els.languageSearch.focus();
+    }
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyAppearance);
   document.addEventListener("keydown", event => {
@@ -308,7 +498,192 @@ function renderAll() {
   renderLanguageSwitcher();
   renderSettings();
   renderDrawer();
+  renderHome();
+  renderCourse();
+  renderLanguageCards();
+  renderProgressPage();
   updateRunShortcut();
+}
+
+function isKnownView(view) {
+  return ["homeView", "learnView", "languageView", "progressView", "practiceView"].includes(view);
+}
+
+function navigateTo(view, { updateHistory = true } = {}) {
+  if (!isKnownView(view)) return;
+  currentView = view;
+  document.querySelectorAll(".page-view, .practice-view").forEach(section => {
+    const active = section.id === view;
+    section.hidden = !active;
+    section.classList.toggle("active", active);
+  });
+  document.querySelectorAll(".nav-link").forEach(button => {
+    const active = button.dataset.view === view;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  if (els.mobileNavSelect) els.mobileNavSelect.value = view;
+  if (updateHistory && window.location.hash !== `#${view}`) {
+    history.pushState({ view }, "", `#${view}`);
+  }
+  if (view === "learnView") renderCourse();
+  if (view === "languageView") renderLanguageCards();
+  if (view === "progressView") renderProgressPage();
+  if (view === "homeView") renderHome();
+  window.scrollTo({ top: 0, behavior: state.motionMode === "reduced" ? "instant" : "smooth" });
+}
+
+function getLanguageInfo(languageId) {
+  return LANGUAGE_INFO.find(language => language.id === languageId) || LANGUAGE_INFO[0];
+}
+
+function courseLessonById(lessonId) {
+  for (const level of COURSE_LEVELS) {
+    const lesson = level.lessons.find(item => item.id === lessonId);
+    if (lesson) return { ...lesson, level };
+  }
+  return null;
+}
+
+function renderHome() {
+  const completedChallengeCount = Object.values(state.completed).filter(Boolean).length;
+  const completedLessonCount = Object.values(state.completedLessons).filter(Boolean).length;
+  const coursePercent = Math.round((completedLessonCount / 12) * 100);
+  els.homeProgressTitle.textContent = completedChallengeCount || completedLessonCount ? `${completedChallengeCount + completedLessonCount} small wins` : "Every step counts";
+  els.homeProgressSummary.textContent = completedLessonCount
+    ? `${completedLessonCount} of 12 lessons complete · ${coursePercent}% of your course`
+    : completedChallengeCount
+      ? `${completedChallengeCount} challenge${completedChallengeCount === 1 ? "" : "s"} completed. Keep that momentum going.`
+      : "Your first little win is just around the corner.";
+}
+
+function renderCourse() {
+  const completedCount = Object.values(state.completedLessons).filter(Boolean).length;
+  const percent = Math.round((completedCount / 12) * 100);
+  els.courseProgressText.textContent = `${completedCount} of 12 lessons complete`;
+  els.courseProgressFill.style.width = `${percent}%`;
+  els.courseProgressPercent.textContent = `${percent}%`;
+
+  els.courseModules.innerHTML = COURSE_LEVELS.map((level, index) => {
+    const levelDone = level.lessons.filter(lesson => state.completedLessons[lesson.id]).length;
+    const lessons = level.lessons.map((lesson, lessonIndex) => {
+      const active = activeLesson === lesson.id;
+      const complete = Boolean(state.completedLessons[lesson.id]);
+      return `<button type="button" class="course-lesson${active ? " active" : ""}${complete ? " complete" : ""}" data-lesson-id="${lesson.id}" aria-current="${active ? "step" : "false"}">
+        <span class="lesson-node">${complete ? "✓" : index * 3 + lessonIndex + 1}</span>
+        <span class="course-lesson-copy"><strong>${escapeHTML(lesson.title)}</strong><small>${lesson.time}</small></span>
+        <span class="lesson-state">${complete ? "Done" : active ? "Open" : ""}</span>
+      </button>`;
+    }).join("");
+    return `<section class="course-level ${level.tone}">
+      <header class="course-level-header"><span class="level-number">LEVEL ${String(index + 1).padStart(2, "0")}</span><span class="level-count">${levelDone}/3</span></header>
+      <h2>${escapeHTML(level.title)}</h2><p>${escapeHTML(level.subtitle)}</p>
+      <div class="course-lesson-list">${lessons}</div>
+    </section>`;
+  }).join("");
+  renderLesson();
+}
+
+function renderLesson() {
+  const lesson = courseLessonById(activeLesson) || courseLessonById("hello");
+  if (!lesson) return;
+  activeLesson = lesson.id;
+  state.activeLesson = activeLesson;
+  const language = getLanguageInfo(state.activeLanguage);
+  const sample = language.examples?.[lesson.concept] || language.example;
+  const complete = Boolean(state.completedLessons[lesson.id]);
+  const nextLesson = getNextLesson(lesson.id);
+  els.lessonPanel.innerHTML = `<div class="lesson-content">
+    <div class="lesson-topline"><span class="lesson-level-tag">${escapeHTML(lesson.level.title)}</span><span>${lesson.time} read</span></div>
+    <h2>${escapeHTML(lesson.title)}</h2>
+    <p class="lesson-body">${escapeHTML(lesson.body)}</p>
+    <div class="lesson-takeaway"><span class="takeaway-mark">✦</span><p><strong>The big idea</strong><br />Code is a set of small, clear instructions. Try changing the example and notice what happens.</p></div>
+    <div class="lesson-example-heading"><div><span class="eyebrow">A little ${escapeHTML(language.name)}</span><strong>Try reading this</strong></div><span class="example-file">example.${escapeHTML(language.extension)}</span></div>
+    <pre class="lesson-code"><code>${escapeHTML(sample)}</code></pre>
+    <div class="lesson-footer">
+      <button type="button" class="secondary-action" data-practice-lesson>Try it in practice <span>↗</span></button>
+      ${complete
+        ? `<button type="button" class="lesson-complete-button is-complete" disabled>Lesson complete <span>✓</span></button>`
+        : `<button type="button" class="primary-action" data-complete-lesson>Mark complete <span>+10 XP</span></button>`}
+    </div>
+    ${complete && nextLesson ? `<button type="button" class="next-lesson-link" data-next-lesson>Next lesson: ${escapeHTML(nextLesson.title)} <span>→</span></button>` : ""}
+  </div>`;
+  saveState();
+}
+
+function getNextLesson(lessonId) {
+  const flat = COURSE_LEVELS.flatMap(level => level.lessons);
+  const nextIndex = flat.findIndex(lesson => lesson.id === lessonId) + 1;
+  return flat[nextIndex] || null;
+}
+
+function selectLesson(lessonId) {
+  if (!courseLessonById(lessonId)) return;
+  activeLesson = lessonId;
+  state.activeLesson = lessonId;
+  saveState();
+  renderCourse();
+}
+
+function selectNextLesson() {
+  const next = getNextLesson(activeLesson);
+  if (next) selectLesson(next.id);
+}
+
+function completeLesson() {
+  const lesson = courseLessonById(activeLesson);
+  if (!lesson || state.completedLessons[lesson.id]) return;
+  state.completedLessons[lesson.id] = true;
+  state.xp += 10;
+  updateDailyStreak();
+  state.lastSolvedDate = todayKey();
+  saveState();
+  renderProgress();
+  renderCourse();
+  renderHome();
+  renderProgressPage();
+  showToast(`Lesson complete · +10 XP`);
+  celebrateProgress();
+  playChime("pass");
+}
+
+function renderLanguageCards() {
+  if (!els.languageGrid) return;
+  const query = els.languageSearch.value.trim().toLowerCase();
+  const languages = LANGUAGE_INFO.filter(language => `${language.name} ${language.description}`.toLowerCase().includes(query));
+  els.languageGrid.innerHTML = languages.map(language => {
+    const challenges = CHALLENGES[language.id] || [];
+    const completed = challenges.filter(challenge => state.completed[challenge.id]).length;
+    const sample = language.example || ADDITIONAL_LANGUAGE_INFO.find(item => item.id === language.id)?.hello;
+    return `<article class="language-card surface-card language-${language.color}">
+      <div class="language-card-top"><span class="language-logo">${escapeHTML(language.icon)}</span><span class="language-level">${completed}/${challenges.length} done</span></div>
+      <h2>${escapeHTML(language.name)}</h2><p>${escapeHTML(language.description)}</p>
+      <pre class="language-sample"><code>${escapeHTML(sample)}</code></pre>
+      <footer><span>${challenges.length} starter challenges</span><button type="button" class="language-open-button" data-open-language="${language.id}">Explore <span>→</span></button></footer>
+    </article>`;
+  }).join("");
+  if (!languages.length) els.languageGrid.innerHTML = `<p class="empty-search">No languages match “${escapeHTML(query)}”. Try another search.</p>`;
+}
+
+function renderProgressPage() {
+  const info = getLevelInfo(state.xp);
+  const completedChallengeCount = Object.values(state.completed).filter(Boolean).length;
+  els.progressXp.textContent = state.xp;
+  els.progressLevel.textContent = info.level;
+  els.progressStreak.textContent = state.streak;
+  els.progressChallenges.textContent = completedChallengeCount;
+  const completedLessons = Object.values(state.completedLessons).filter(Boolean).length;
+  els.progressNextTitle.textContent = completedLessons ? `${completedLessons} lesson${completedLessons === 1 ? "" : "s"} learned` : "Start with the basics";
+  els.progressNextText.textContent = completedLessons
+    ? "Keep building your foundation with one small idea at a time."
+    : "A few short lessons will give you the building blocks for everything that follows.";
+  const completed = LANGUAGE_INFO.flatMap(language => (CHALLENGES[language.id] || [])
+    .filter(challenge => state.completed[challenge.id])
+    .map(challenge => ({ challenge, language })));
+  els.completedChallengeList.innerHTML = completed.length
+    ? completed.map(({ challenge, language }) => `<div class="completed-row"><span class="completed-check">✓</span><span><strong>${escapeHTML(challenge.title)}</strong><small>${escapeHTML(language.name)}</small></span><b>+${challenge.xp} XP</b></div>`).join("")
+    : `<p class="empty-progress">Your completed challenges will find a home here. Pick a language and start with a tiny win.</p>`;
 }
 
 function activeChallenge() {
@@ -320,6 +695,7 @@ function activeChallenge() {
 
 function renderChallenge(animate = false) {
   const challenge = activeChallenge();
+  const language = getLanguageInfo(state.activeLanguage);
   const catalog = CHALLENGES[state.activeLanguage];
   const index = state.activeIndex[state.activeLanguage];
   if (animate) els.missionContent.classList.add("is-changing");
@@ -332,7 +708,7 @@ function renderChallenge(animate = false) {
     els.challengeDescription.innerHTML = challenge.description;
     els.expectedOutput.textContent = challenge.expected;
     els.hintText.textContent = challenge.hint;
-    els.fileName.textContent = `solution.${state.activeLanguage === "lua" ? "lua" : state.activeLanguage === "python" ? "py" : "js"}`;
+    els.fileName.textContent = `solution.${language.extension}`;
     els.completionMark.classList.toggle("complete", Boolean(state.completed[challenge.id]));
     els.completionMark.setAttribute("aria-label", state.completed[challenge.id] ? "Completed" : "Not completed");
     els.previousChallenge.disabled = index === 0;
@@ -375,12 +751,10 @@ function renderDots() {
 }
 
 function renderLanguageSwitcher() {
-  document.querySelectorAll(".language-switcher .segmented-button").forEach(button => {
-    const active = button.dataset.language === state.activeLanguage;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  requestAnimationFrame(() => updateSegmentedThumb(document.querySelector(".language-switcher")));
+  if (!els.languageSelect) return;
+  const active = getLanguageInfo(state.activeLanguage);
+  els.languageSelect.innerHTML = LANGUAGE_INFO.map(language => `<option value="${language.id}">${escapeHTML(language.name)}</option>`).join("");
+  els.languageSelect.value = active.id;
 }
 
 function renderProgress() {
@@ -390,6 +764,8 @@ function renderProgress() {
   els.xpProgressText.textContent = `${levelInfo.next - state.xp} XP to level ${levelInfo.level + 1}`;
   els.levelRing.style.setProperty("--level-progress", `${levelInfo.progress}%`);
   els.streakCount.textContent = state.streak;
+  renderHome();
+  renderProgressPage();
 }
 
 function renderSettings() {
@@ -412,7 +788,7 @@ function renderSettings() {
 
 function renderDrawer() {
   const catalog = CHALLENGES[state.activeLanguage];
-  const languageName = { lua: "Lua", python: "Python", js: "JavaScript" }[state.activeLanguage];
+  const languageName = getLanguageInfo(state.activeLanguage).name;
   els.drawerTitle.textContent = `${languageName} Challenges`;
   els.drawerLanguage.textContent = `${catalog.length} challenges · ${Object.values(catalog).filter(c => state.completed[c.id]).length} completed`;
   els.challengeList.innerHTML = "";
@@ -441,6 +817,8 @@ function switchLanguage(language) {
   renderChallenge(true);
   renderLanguageSwitcher();
   renderDrawer();
+  renderCourse();
+  renderLanguageCards();
 }
 
 function selectChallenge(index) {
@@ -673,7 +1051,7 @@ function changeSetting(setting, value) {
   saveState();
   applyAppearance();
   renderSettings();
-  if (setting === "layoutMode") els.workbench.classList.toggle("focus-mode", value === "focus");
+  if (setting === "layoutMode") els.practiceView.classList.toggle("focus-mode", value === "focus");
   showToast("Preference updated");
 }
 
@@ -771,6 +1149,21 @@ function playChime(kind) {
 
 function pass(output, message) { return { success: true, output, message }; }
 function fail(message) { return { success: false, output: "No output match yet.", message }; }
+
+function hasCodeSnippets(code, snippets) {
+  const normalize = value => String(value)
+    .replace(/\/\/.*$/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const source = normalize(code);
+  return snippets.every(snippet => source.includes(normalize(snippet)));
+}
+
+function getLanguageStarter(language) {
+  if (language.id === "php") return "<?php\n// Write your solution here\n?>";
+  if (language.id === "ruby") return "# Write your solution here";
+  return `// Write your ${language.name} solution here`;
+}
 
 function extractLuaStrings(code) {
   return (code.match(/["']([^"']*)["']/g) || []).map(value => value.slice(1, -1));
