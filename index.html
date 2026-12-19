@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-accent="graphite" data-font-scale="default" data-motion="fluid">
+<html lang="en" data-theme="light" data-accent="graphite" data-glass="balanced" data-font-scale="default" data-motion="fluid">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -298,6 +298,16 @@
           </div>
         </fieldset>
         <fieldset class="setting-group">
+          <legend>Glass</legend>
+          <div class="segmented setting-segment three" data-setting="glassMode">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button type="button" class="segmented-button" data-value="soft">Subtle</button>
+            <button type="button" class="segmented-button" data-value="balanced">Balanced</button>
+            <button type="button" class="segmented-button" data-value="liquid">Liquid</button>
+          </div>
+          <p class="setting-caption">Tune the surface blur and translucency.</p>
+        </fieldset>
+        <fieldset class="setting-group">
           <legend>Text scale</legend>
           <div class="segmented setting-segment three" data-setting="fontScale">
             <span class="segmented-thumb" aria-hidden="true"></span>
@@ -327,7 +337,7 @@
           <div class="segmented setting-segment" data-setting="soundEnabled">
             <span class="segmented-thumb" aria-hidden="true"></span>
             <button type="button" class="segmented-button" data-value="false">Off</button>
-            <button type="button" class="segmented-button" data-value="true">Soft Chime</button>
+            <button type="button" class="segmented-button" data-value="true">Soft sounds</button>
           </div>
         </fieldset>
         <div class="reset-setting">
@@ -338,5 +348,8 @@
     </section>
 
     <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <div class="sound-visualizer" id="soundVisualizer" aria-hidden="true" hidden>
+      <span></span><span></span><span></span><span></span>
+    </div>
   </body>
 </html>
