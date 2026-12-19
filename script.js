@@ -2,6 +2,33 @@
 
 const STORAGE_KEY = "bluept.codetraining.v3";
 
+const HERO_IDEAS = [
+  {
+    label: "A TINY IDEA · LUA",
+    note: "keep_learning()",
+    result: "✓ Hello, you!",
+    code: '<em>01</em> <strong>print</strong>(<span>"hello, you"</span>)<br /><em>02</em> <b>next_level</b> = true'
+  },
+  {
+    label: "A TINY IDEA · PYTHON",
+    note: "small_steps = magic",
+    result: "✓ Loop unlocked",
+    code: '<em>01</em> <b>for</b> step <b>in</b> range(<span>3</span>):<br /><em>02</em> &nbsp; <strong>print</strong>(<span>"keep going"</span>)'
+  },
+  {
+    label: "A TINY IDEA · JAVASCRIPT",
+    note: "curiosity.map(grow)",
+    result: "✓ Idea in motion",
+    code: '<em>01</em> <b>const</b> idea = <span>"you"</span>;<br /><em>02</em> <strong>console.log</strong>(idea + <span>" can!"</span>);'
+  },
+  {
+    label: "A TINY IDEA · SQL",
+    note: "select * from wonder",
+    result: "✓ One curious human",
+    code: '<em>01</em> <b>SELECT</b> <span>"curiosity"</span><br /><em>02</em> <b>FROM</b> tiny_steps;'
+  }
+];
+
 const CHALLENGES = {
   lua: [
     {
@@ -407,6 +434,7 @@ const DEFAULT_STATE = {
   activeIndex: Object.fromEntries(LANGUAGE_INFO.map(language => [language.id, 0])),
   drafts: {},
   completedLessons: {},
+  dailyQuest: { date: "", lesson: false, challenge: false, game: false },
   gameStats: { played: 0, wins: 0, streak: 0, bestStreak: 0, rewardDate: "", rewardedToday: {}, winsByGame: {}, roundIndexes: Object.fromEntries(MINI_GAMES.map(game => [game.id, 0])) },
   activeLesson: "hello",
   theme: "light",
@@ -427,6 +455,7 @@ let drawerCloseTimer = null;
 let currentView = "homeView";
 let activeLesson = "hello";
 let activeGameId = "output-oracle";
+let heroIdeaIndex = 0;
 let gameRoundIndexes = { ...state.gameStats.roundIndexes };
 let selectedGameLines = [];
 let currentGameResult = null;
@@ -469,7 +498,9 @@ function cacheElements() {
     "progressNextTitle","progressNextText","completedChallengeList","arcadeView",
     "arcadeGameList","arcadeGamePanel","arcadeWinCount","arcadeStreakCount","arcadeBestStreak","soundVisualizer",
     "courseContinueButton","courseProgressTrack","editorCard","coachButton","coachBackdrop","coachPanel","closeCoach","installAppButton",
-    "coachContext","coachMessages","coachPrompts","coachForm","coachInput"
+    "coachContext","coachMessages","coachPrompts","coachForm","coachInput","dailyQuest","dailyQuestTitle","dailyQuestSummary",
+    "dailyQuestCount","dailyQuestProgress","dailyQuestFill","heroIdeaLabel","heroIdeaNote","heroIdeaResult","heroIdeaCode",
+    "nextHeroIdea","heroArt"
   ].forEach(id => { els[id] = document.getElementById(id); });
 }
 
@@ -516,6 +547,13 @@ function migrateAndApplyState() {
   if (!COURSE_LEVELS.some(level => level.lessons.some(lesson => lesson.id === state.activeLesson))) state.activeLesson = "hello";
   activeLesson = state.activeLesson;
   state.completedLessons = state.completedLessons && typeof state.completedLessons === "object" ? state.completedLessons : {};
+  const savedQuest = state.dailyQuest && typeof state.dailyQuest === "object" ? state.dailyQuest : {};
+  state.dailyQuest = {
+    date: savedQuest.date === todayKey() ? savedQuest.date : todayKey(),
+    lesson: savedQuest.date === todayKey() && savedQuest.lesson === true,
+    challenge: savedQuest.date === todayKey() && savedQuest.challenge === true,
+    game: savedQuest.date === todayKey() && savedQuest.game === true
+  };
   state.gameStats = {
     played: Number.isSafeInteger(state.gameStats?.played) && state.gameStats.played >= 0 ? state.gameStats.played : 0,
     wins: Number.isSafeInteger(state.gameStats?.wins) && state.gameStats.wins >= 0 ? state.gameStats.wins : 0,
@@ -625,6 +663,14 @@ function bindEvents() {
     els.coachInput.style.height = `${Math.min(els.coachInput.scrollHeight, 100)}px`;
   });
   els.installAppButton.addEventListener("click", installApp);
+  els.nextHeroIdea.addEventListener("click", () => {
+    heroIdeaIndex = (heroIdeaIndex + 1) % HERO_IDEAS.length;
+    renderHeroIdea(true);
+    playChime("select");
+  });
+  els.heroArt.addEventListener("pointermove", handleHeroPointerMove);
+  els.heroArt.addEventListener("pointerleave", resetHeroPointer);
+  els.heroArt.addEventListener("pointerdown", handleHeroPointerMove);
   els.lessonPanel.addEventListener("click", event => {
     if (event.target.closest("[data-complete-lesson]")) completeLesson();
     if (event.target.closest("[data-practice-lesson]")) navigateTo("practiceView");
@@ -750,6 +796,7 @@ function navigateTo(view, { updateHistory = true } = {}) {
       history.pushState({ view }, "", `#${view}`);
     }
     if (view === "learnView") renderCourse();
+    if (view === "learnView") completeDailyQuestStep("lesson");
     if (view === "languageView") renderLanguageCards();
     if (view === "progressView") renderProgressPage();
     if (view === "homeView") renderHome();
@@ -784,6 +831,36 @@ function courseLessonById(lessonId) {
 }
 
 function renderHome() {
+  const questDate = todayKey();
+  if (state.dailyQuest.date !== questDate) {
+    state.dailyQuest = { date: questDate, lesson: false, challenge: false, game: false };
+    saveState();
+  }
+  const questSteps = ["lesson", "challenge", "game"];
+  const completedQuestSteps = questSteps.filter(step => state.dailyQuest[step]).length;
+  const allQuestStepsComplete = completedQuestSteps === questSteps.length;
+  els.dailyQuest.classList.toggle("all-complete", allQuestStepsComplete);
+  els.dailyQuestTitle.textContent = allQuestStepsComplete ? "Look at you, collecting little wins." : "Three tiny wins. Your kind of day.";
+  els.dailyQuestSummary.textContent = allQuestStepsComplete
+    ? "You learned, built, and played. That’s a pretty great day."
+    : completedQuestSteps
+      ? `${completedQuestSteps} down, ${questSteps.length - completedQuestSteps} little ${questSteps.length - completedQuestSteps === 1 ? "win" : "wins"} to go.`
+      : "A little learn, a little make, a little play.";
+  els.dailyQuestCount.innerHTML = `${completedQuestSteps} <i>/ 3</i>`;
+  els.dailyQuestProgress.setAttribute("aria-valuenow", String(completedQuestSteps));
+  els.dailyQuestFill.style.width = `${(completedQuestSteps / questSteps.length) * 100}%`;
+  const questLabels = {
+    lesson: "Learn by exploring a lesson",
+    challenge: "Make something by passing a challenge",
+    game: "Play and win an Arcade round"
+  };
+  document.querySelectorAll("[data-quest-step]").forEach(button => {
+    const complete = Boolean(state.dailyQuest[button.dataset.questStep]);
+    button.classList.toggle("complete", complete);
+    button.setAttribute("aria-label", `${questLabels[button.dataset.questStep]}${complete ? ", completed today" : ""}`);
+    button.querySelector(".quest-check").textContent = complete ? "✓" : String(questSteps.indexOf(button.dataset.questStep) + 1);
+  });
+  renderHeroIdea(false);
   const completedChallengeCount = Object.values(state.completed).filter(Boolean).length;
   const completedLessonCount = Object.values(state.completedLessons).filter(Boolean).length;
   const coursePercent = Math.round((completedLessonCount / 12) * 100);
@@ -793,6 +870,46 @@ function renderHome() {
     : completedChallengeCount
       ? `${completedChallengeCount} challenge${completedChallengeCount === 1 ? "" : "s"} completed. Keep that momentum going.`
       : "Your first little win is just around the corner.";
+}
+
+function completeDailyQuestStep(step) {
+  if (!["lesson", "challenge", "game"].includes(step)) return;
+  if (state.dailyQuest.date !== todayKey()) state.dailyQuest = { date: todayKey(), lesson: false, challenge: false, game: false };
+  if (state.dailyQuest[step]) return;
+  state.dailyQuest[step] = true;
+  saveState();
+  renderHome();
+  if (["lesson", "challenge", "game"].every(key => state.dailyQuest[key])) {
+    showToast("Daily side quest complete · you're on a roll");
+    playChime("pass");
+  }
+}
+
+function renderHeroIdea(animate) {
+  const idea = HERO_IDEAS[heroIdeaIndex];
+  if (!els.heroIdeaCode) return;
+  if (animate) els.heroArt.classList.add("idea-changing");
+  els.heroIdeaLabel.textContent = idea.label;
+  els.heroIdeaNote.textContent = idea.note;
+  els.heroIdeaResult.textContent = idea.result;
+  els.heroIdeaCode.innerHTML = idea.code;
+  if (animate) {
+    window.setTimeout(() => els.heroArt.classList.remove("idea-changing"), 520);
+  }
+}
+
+function handleHeroPointerMove(event) {
+  if (event.pointerType === "touch" || state.motionMode === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bounds = els.heroArt.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  els.heroArt.style.setProperty("--hero-x", `${clamp(x * 12, -6, 6).toFixed(1)}px`);
+  els.heroArt.style.setProperty("--hero-y", `${clamp(y * 10, -5, 5).toFixed(1)}px`);
+}
+
+function resetHeroPointer() {
+  els.heroArt.style.setProperty("--hero-x", "0px");
+  els.heroArt.style.setProperty("--hero-y", "0px");
 }
 
 function renderCourse() {
@@ -879,6 +996,7 @@ function completeLesson() {
   state.xp += 10;
   updateDailyStreak();
   state.lastSolvedDate = todayKey();
+  completeDailyQuestStep("lesson");
   saveState();
   renderProgress();
   renderCourse();
@@ -1174,6 +1292,7 @@ function recordGameResult(correct, message, details = {}) {
     state.gameStats.winsByGame[activeGameId] = (state.gameStats.winsByGame[activeGameId] || 0) + 1;
     state.gameStats.streak += 1;
     state.gameStats.bestStreak = Math.max(state.gameStats.bestStreak, state.gameStats.streak);
+    completeDailyQuestStep("game");
   } else {
     state.gameStats.streak = 0;
   }
@@ -1630,6 +1749,7 @@ function runChallenge() {
 
 function completeChallenge(challenge) {
   if (state.completed[challenge.id]) {
+    completeDailyQuestStep("challenge");
     els.completionMark.classList.add("complete");
     return;
   }
@@ -1637,6 +1757,7 @@ function completeChallenge(challenge) {
   state.xp += challenge.xp;
   updateDailyStreak();
   state.lastSolvedDate = todayKey();
+  completeDailyQuestStep("challenge");
   els.completionMark.classList.add("complete");
   els.completionMark.setAttribute("aria-label", "Completed");
   saveState();

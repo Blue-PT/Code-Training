@@ -149,6 +149,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
 .page-heading > p { max-width: 620px; margin: 0 auto; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
 .welcome-hero { position: relative; min-height: 386px; display: grid; grid-template-columns: 1fr 0.92fr; align-items: center; overflow: hidden; border-radius: 28px; padding: 50px clamp(32px, 6vw, 82px); }
 .welcome-hero::before { content: ""; position: absolute; width: 540px; height: 540px; right: 4%; top: -30%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--accent-rgb), 0.06), transparent 68%); pointer-events: none; }
+.welcome-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 86% 16%, rgba(116, 165, 211, 0.12), transparent 32%), radial-gradient(ellipse at 70% 91%, rgba(119, 177, 137, 0.10), transparent 30%), radial-gradient(ellipse at 16% 100%, rgba(205, 159, 93, 0.08), transparent 29%); pointer-events: none; }
 .hero-copy { position: relative; z-index: 1; max-width: 570px; }
 .hero-copy h1 { margin: 22px 0 16px; font-size: clamp(42px, 5.7vw, 72px); line-height: 0.98; letter-spacing: -0.06em; }
 .hero-copy h1 span { color: var(--accent); }
@@ -163,13 +164,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
 .hero-proof { display: flex; align-items: center; gap: 10px; margin-top: 30px; color: var(--text-tertiary); font-size: 11.5px; }
 .avatar-stack { display: flex; padding-left: 2px; }
 .avatar-stack i { width: 25px; height: 25px; display: grid; place-items: center; margin-left: -3px; border: 2px solid var(--bg-surface-solid); border-radius: 50%; background: var(--bg-recessed); color: var(--text-secondary); font-size: 9px; font-style: normal; font-weight: 700; }
-.hero-art { position: relative; height: 300px; display: grid; place-items: center; }
+.hero-art { --hero-x: 0px; --hero-y: 0px; position: relative; z-index: 1; height: 320px; display: grid; place-items: center; perspective: 900px; }
 .orbit { position: absolute; width: 275px; height: 275px; border: 1px solid rgba(var(--accent-rgb), 0.09); border-radius: 50%; }
 .orbit-two { width: 220px; height: 220px; border-style: dashed; animation: orbit-turn 36s linear infinite; }
+.orbit-three { width: 335px; height: 335px; border-style: dotted; border-color: rgba(var(--accent-rgb), 0.055); }
+.hero-orbit-label { position: absolute; z-index: 1; border: 1px solid var(--hairline); border-radius: 99px; background: color-mix(in srgb, var(--bg-elevated) 78%, transparent); padding: 5px 8px; color: var(--text-tertiary); font-size: 7px; font-weight: 750; letter-spacing: 0.13em; box-shadow: inset 0 1px 0 var(--glass-edge); backdrop-filter: blur(12px); }
+.hero-label-one { top: 21px; left: 18%; transform: rotate(-8deg); }
+.hero-label-two { right: 6%; top: 49%; transform: rotate(7deg); }
+.hero-label-three { left: 12%; bottom: 38px; transform: rotate(5deg); }
 .art-card { position: absolute; width: min(300px, 80%); border: 1px solid var(--hairline); border-radius: 17px; background: var(--bg-elevated); box-shadow: var(--shadow-glass), 0 14px 36px rgba(0, 0, 0, 0.11); backdrop-filter: saturate(150%) blur(var(--glass-blur)); -webkit-backdrop-filter: saturate(150%) blur(var(--glass-blur)); }
-.art-card-back { display: flex; flex-direction: column; gap: 8px; padding: 19px; color: var(--text-tertiary); font-family: "SF Mono", ui-monospace, monospace; font-size: 12px; transform: translate(35px, 37px) rotate(7deg); }
+.art-card-back { display: flex; flex-direction: column; gap: 8px; padding: 19px; color: var(--text-tertiary); font-family: "SF Mono", ui-monospace, monospace; font-size: 12px; transform: translate(35px, 37px) rotate(7deg); translate: var(--hero-x) var(--hero-y); transition: translate 560ms var(--ease-fluid); }
+.art-card-back span { font-family: inherit; font-size: 8px; font-weight: 740; letter-spacing: 0.1em; }
 .art-card-back b { color: var(--accent); font-weight: 600; }
-.art-card-front { padding: 14px 16px 13px; transform: translate(-13px, -15px) rotate(-4deg); animation: card-float 5s ease-in-out infinite; }
+.art-card-front { padding: 14px 16px 13px; transform: translate(-13px, -15px) rotate(-4deg); translate: calc(var(--hero-x) * -0.7) calc(var(--hero-y) * -0.7); animation: card-float 5s ease-in-out infinite; transition: translate 560ms var(--ease-fluid), border-color 420ms var(--ease-fluid), box-shadow 420ms var(--ease-fluid); }
+.hero-art.idea-changing .art-card-front { animation: idea-flip 500ms var(--ease-fluid) both; }
 .art-window-dots { display: flex; gap: 5px; margin-bottom: 20px; }
 .art-window-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--hairline-strong); }
 .art-window-dots i:first-child { background: #e99085; }.art-window-dots i:nth-child(2) { background: #e7c56e; }.art-window-dots i:nth-child(3) { background: #75b887; }
@@ -180,6 +188,38 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
 .floating-sticker { position: absolute; z-index: 2; display: grid; place-items: center; border: 1px solid var(--hairline); border-radius: 12px; background: var(--bg-elevated); box-shadow: var(--shadow-glass); }
 .sticker-sparkle { width: 38px; height: 38px; top: 28px; right: 13%; color: #d3a140; font-size: 23px; animation: sticker-drift 4s ease-in-out infinite; }
 .sticker-bracket { width: 48px; height: 44px; bottom: 21px; left: 10%; color: var(--accent); font-family: "SF Mono", ui-monospace, monospace; font-size: 14px; transform: rotate(9deg); }
+.hero-idea-button { position: absolute; z-index: 3; right: 4%; bottom: 2px; min-height: 35px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--hairline); border-radius: 99px; background: color-mix(in srgb, var(--bg-elevated) 86%, transparent); color: var(--text-secondary); padding: 0 11px; font-size: 9px; font-weight: 680; box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-edge); backdrop-filter: blur(16px); transition: transform 480ms var(--ease-fluid), border-color 480ms var(--ease-fluid), background 480ms var(--ease-fluid); }
+.hero-idea-button:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.25); background: var(--bg-elevated); }
+.hero-idea-button:active { transform: scale(0.97); }
+.hero-idea-button > span { color: var(--accent); }
+.hero-idea-button > b { margin-left: 2px; color: var(--accent); font-size: 13px; }
+.daily-quest { position: relative; overflow: hidden; margin-top: 16px; border-radius: 21px; padding: 19px 22px 16px; }
+.daily-quest::before { content: ""; position: absolute; width: 300px; height: 220px; left: 22%; top: -150px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--accent-rgb), 0.10), transparent 70%); pointer-events: none; }
+.quest-heading { position: relative; display: flex; align-items: center; gap: 12px; }
+.quest-emblem { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(var(--accent-rgb), 0.13); border-radius: 14px; background: rgba(var(--accent-rgb), 0.07); color: var(--accent); }
+.quest-emblem svg { width: 20px; height: 20px; fill: currentColor; }
+.quest-title { flex: 1; min-width: 0; }
+.quest-title .eyebrow { font-size: 8px; }
+.quest-title h2 { margin: 3px 0 2px; font-size: 15px; letter-spacing: -0.025em; }
+.quest-title p { margin: 0; color: var(--text-tertiary); font-size: 10px; }
+.quest-count { min-width: 49px; color: var(--accent); font-size: 22px; font-weight: 750; letter-spacing: -0.05em; text-align: right; font-variant-numeric: tabular-nums; }
+.quest-count i { color: var(--text-tertiary); font-size: 12px; font-style: normal; font-weight: 560; }
+.quest-progress { position: relative; height: 4px; overflow: hidden; margin: 15px 2px 12px; border-radius: 99px; background: var(--bg-recessed); }
+.quest-progress > span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #73c7a0)); box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.2); transition: width 900ms var(--ease-fluid); }
+.quest-steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.quest-step { min-width: 0; min-height: 51px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--hairline); border-radius: 13px; background: color-mix(in srgb, var(--bg-surface) 86%, transparent); padding: 7px 10px; color: var(--text-secondary); text-align: left; text-decoration: none; transition: transform 500ms var(--ease-fluid), border-color 500ms var(--ease-fluid), background 500ms var(--ease-fluid), box-shadow 500ms var(--ease-fluid); }
+.quest-step:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.21); background: var(--bg-elevated); box-shadow: 0 7px 17px rgba(20, 25, 30, 0.045); }
+.quest-check { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--hairline-strong); border-radius: 8px; color: var(--text-tertiary); font-size: 9px; font-weight: 720; transition: background 500ms var(--ease-fluid), color 500ms var(--ease-fluid), transform 500ms var(--ease-fluid); }
+.quest-step > span:nth-child(2) { min-width: 0; display: grid; gap: 2px; }
+.quest-step strong { color: var(--text-primary); font-size: 10px; }
+.quest-step small { overflow: hidden; color: var(--text-tertiary); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.quest-step > b { margin-left: auto; color: var(--text-tertiary); font-size: 10px; font-weight: 500; transition: color 420ms var(--ease-fluid), transform 420ms var(--ease-fluid); }
+.quest-step:hover > b { color: var(--accent); transform: translate(2px, -2px); }
+.quest-step.complete { border-color: rgba(69, 166, 107, 0.20); background: rgba(69, 166, 107, 0.045); }
+.quest-step.complete .quest-check { transform: scale(1.03); border-color: rgba(69, 166, 107, 0.26); background: rgba(69, 166, 107, 0.12); color: #358757; }
+.quest-step.complete strong { color: #358757; }
+.quest-step.complete > b { opacity: 0.22; }
+.daily-quest.all-complete .quest-emblem { background: rgba(69, 166, 107, 0.12); color: #358757; animation: quest-complete 780ms var(--ease-fluid) both; }
 .home-section { margin-top: 39px; }
 .section-heading-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
 .section-heading-row h2 { margin: 6px 0 0; font-size: 25px; letter-spacing: -0.035em; }
@@ -756,6 +796,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
 @keyframes arcade-dot { 0%, 100% { box-shadow: 0 0 0 4px rgba(230, 166, 75, 0.1); } 50% { box-shadow: 0 0 0 6px rgba(230, 166, 75, 0.055); } }
 @keyframes mismatch-shiver { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-2px); } 65% { transform: translateX(2px); } }
 @keyframes arcade-score-pop { 0%, 100% { transform: scale(1); } 42% { transform: scale(1.09); color: var(--accent); } }
+@keyframes idea-flip { 0% { opacity: 1; transform: translate(-13px, -15px) rotate(-4deg); filter: blur(0); } 46% { opacity: 0; transform: translate(-13px, -10px) rotate(-1deg) scale(0.985); filter: blur(3px); } 54% { opacity: 0; transform: translate(-13px, -10px) rotate(-1deg) scale(0.985); } 100% { opacity: 1; transform: translate(-13px, -15px) rotate(-4deg); filter: blur(0); } }
+@keyframes quest-complete { 0% { transform: rotate(0) scale(1); } 42% { transform: rotate(-8deg) scale(1.12); } 100% { transform: rotate(0) scale(1); } }
 @keyframes result-arrive { from { opacity: 0; transform: translateY(4px) scale(0.999); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 @media (prefers-color-scheme: dark) {
@@ -870,6 +912,23 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
   .hero-copy > p { font-size: 14px; }
   .hero-proof { margin-top: 20px; }
   .hero-art { height: 230px; margin-top: 5px; transform: scale(0.82); }
+  .hero-orbit-label { font-size: 6px; }
+  .hero-idea-button { right: 3%; bottom: -3px; }
+  .daily-quest { margin-top: 10px; padding: 14px 12px 12px; }
+  .quest-heading { gap: 8px; }
+  .quest-emblem { width: 34px; height: 34px; border-radius: 11px; }
+  .quest-emblem svg { width: 17px; height: 17px; }
+  .quest-title .eyebrow { font-size: 7px; letter-spacing: 0.07em; }
+  .quest-title h2 { font-size: 12px; }
+  .quest-title p { font-size: 9px; }
+  .quest-count { min-width: 39px; font-size: 19px; }
+  .quest-steps { gap: 5px; }
+  .quest-step { min-height: 67px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; border-radius: 11px; padding: 7px; }
+  .quest-step > span:nth-child(2) { width: 100%; }
+  .quest-check { width: 19px; height: 19px; border-radius: 6px; font-size: 8px; }
+  .quest-step strong { font-size: 9px; }
+  .quest-step small { font-size: 7.5px; }
+  .quest-step > b { display: none; }
   .home-section { margin-top: 28px; }
   .section-heading-row { align-items: start; }
   .section-heading-row h2 { font-size: 21px; }
@@ -948,6 +1007,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round
   .console-body { min-height: 106px; }
 }
 
+@media (hover: none) {
+  .hero-art { --hero-x: 0px !important; --hero-y: 0px !important; }
+}
+
 button, a, select {
   transition-duration: 460ms !important;
   transition-timing-function: var(--ease-fluid) !important;
@@ -975,6 +1038,7 @@ button:active { transform: scale(0.99); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   .segmented-thumb { transition: none; }
+  .hero-art *, .quest-emblem { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   button, a, select { transition-duration: 1ms !important; }
@@ -992,3 +1056,4 @@ html[data-motion="reduced"] .course-orbit,
 html[data-motion="reduced"] .course-preview-card,
 html[data-motion="reduced"] .course-sparkle,
 html[data-motion="reduced"] .course-level.current .level-node { animation: none !important; }
+html[data-motion="reduced"] .hero-art *, html[data-motion="reduced"] .quest-emblem { animation: none !important; }
