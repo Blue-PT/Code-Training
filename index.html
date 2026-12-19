@@ -20,12 +20,14 @@
         <span class="edition-pill">Liquid</span>
       </a>
 
-      <nav class="language-switcher segmented" aria-label="Programming language">
-        <span class="segmented-thumb" aria-hidden="true"></span>
-        <button type="button" class="segmented-button active" data-language="lua" aria-pressed="true">Lua</button>
-        <button type="button" class="segmented-button" data-language="python" aria-pressed="false">Python</button>
-        <button type="button" class="segmented-button" data-language="js" aria-pressed="false">JavaScript</button>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button type="button" class="nav-link active" data-view="homeView" aria-current="page">Home</button>
+        <button type="button" class="nav-link" data-view="learnView">Learn</button>
+        <button type="button" class="nav-link" data-view="practiceView">Practice</button>
+        <button type="button" class="nav-link" data-view="languageView">Languages</button>
+        <button type="button" class="nav-link" data-view="progressView">My progress</button>
       </nav>
+      <label class="mobile-nav-wrap"><span class="sr-only">Navigate to</span><select id="mobileNavSelect" aria-label="Navigate to"><option value="homeView">Home</option><option value="learnView">Learn</option><option value="practiceView">Practice</option><option value="languageView">Languages</option><option value="progressView">My progress</option></select></label>
 
       <div class="utility-cluster">
         <button type="button" class="xp-pill" id="xpPill" aria-label="View learning progress">
@@ -46,7 +48,97 @@
       </div>
     </header>
 
-    <main class="workbench" id="workbench">
+    <main class="site-main" id="appMain">
+      <section class="page-view home-view active" id="homeView" aria-labelledby="homeTitle">
+        <section class="welcome-hero surface-card">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="live-dot"></span> Your next great idea starts here</span>
+            <h1 id="homeTitle">A little code.<br /><span>A lot of possibility.</span></h1>
+            <p>Learn the building blocks, try them in a friendly workspace, and watch your skills stack up one small win at a time.</p>
+            <div class="hero-actions">
+              <button type="button" class="primary-action" data-go="learnView">Start learning <span aria-hidden="true">↗</span></button>
+              <button type="button" class="secondary-action" data-go="languageView">Explore languages <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="hero-proof"><span class="avatar-stack"><i>⌘</i><i>λ</i><i>{ }</i></span><span>Made for curious minds, at every level.</span></div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="art-card art-card-back"><span>while curious:</span><b>keep_learning()</b></div>
+            <div class="art-card art-card-front"><span class="art-window-dots"><i></i><i></i><i></i></span><code><em>01</em> <strong>print</strong>(<span>"hello, you"</span>)<br /><em>02</em> <b>next_level</b> = true</code><span class="art-check">✓ Nice work!</span></div>
+            <span class="floating-sticker sticker-sparkle">✦</span><span class="floating-sticker sticker-bracket">{ }</span>
+          </div>
+        </section>
+        <section class="home-section">
+          <div class="section-heading-row"><div><span class="eyebrow">Pick up where curiosity leads</span><h2 id="homePathTitle">Your learning path</h2></div><button type="button" class="quiet-link" data-go="learnView">See the course <span>→</span></button></div>
+          <div class="home-card-grid">
+            <article class="home-feature-card course-feature">
+              <span class="feature-icon">✦</span><span class="feature-kicker">Guided course · 4 levels</span><h3>Code from the very beginning</h3><p>Meet variables, decisions, loops, and functions with bite-sized lessons.</p>
+              <button type="button" class="card-action" data-go="learnView">Open your course <span>→</span></button>
+            </article>
+            <article class="home-feature-card practice-feature">
+              <span class="feature-icon">⌘</span><span class="feature-kicker">Hands-on · 13 languages</span><h3>Make something work</h3><p>Choose a language, write a few lines, and get friendly feedback as you go.</p>
+              <button type="button" class="card-action" data-go="languageView">Choose a language <span>→</span></button>
+            </article>
+            <article class="home-feature-card progress-feature">
+              <span class="feature-icon">↗</span><span class="feature-kicker">Your momentum</span><h3 id="homeProgressTitle">Every step counts</h3><p id="homeProgressSummary">Your first little win is just around the corner.</p>
+              <button type="button" class="card-action" data-go="progressView">See your progress <span>→</span></button>
+            </article>
+          </div>
+        </section>
+        <section class="home-bottom surface-card">
+          <div><span class="eyebrow">Today's gentle nudge</span><h2>Ten minutes can change everything.</h2><p>Try one challenge, learn one new idea, and call that a win.</p></div>
+          <button type="button" class="primary-action" data-go="practiceView">Jump into practice <span>↗</span></button>
+        </section>
+      </section>
+
+      <section class="page-view learn-view" id="learnView" aria-labelledby="learnTitle" hidden>
+        <header class="page-heading">
+          <span class="eyebrow"><span class="live-dot"></span> The beginner's path</span>
+          <h1 id="learnTitle">Learn at your own pace.</h1>
+          <p>Four friendly levels take you from your first line of code to making small programs of your own. No experience needed.</p>
+        </header>
+        <div class="course-progress-card surface-card">
+          <div class="course-progress-copy"><span class="eyebrow">Your course progress</span><strong id="courseProgressText">0 of 12 lessons complete</strong></div>
+          <div class="course-progress-track"><span id="courseProgressFill"></span></div>
+          <span class="course-progress-percent" id="courseProgressPercent">0%</span>
+        </div>
+        <div class="course-layout">
+          <nav class="course-map" aria-label="Course levels" id="courseModules"></nav>
+          <article class="lesson-panel surface-card" id="lessonPanel" aria-live="polite">
+            <div class="lesson-empty"><span class="lesson-orbit">✦</span><h2>Choose your first lesson</h2><p>Each stop is short, hands-on, and designed to make the next idea feel natural.</p><button type="button" class="primary-action" data-lesson="hello">Begin with the basics <span>→</span></button></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page-view language-view" id="languageView" aria-labelledby="languagesTitle" hidden>
+        <header class="page-heading language-heading">
+          <span class="eyebrow">A world of ways to build</span>
+          <h1 id="languagesTitle">Find your first language.</h1>
+          <p>They all teach you to think like a programmer. Pick the one that looks interesting — you can always try another.</p>
+          <label class="language-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg><input id="languageSearch" type="search" placeholder="Search languages" autocomplete="off" /><kbd>⌘ K</kbd></label>
+        </header>
+        <div class="language-grid" id="languageGrid"></div>
+      </section>
+
+      <section class="page-view progress-view" id="progressView" aria-labelledby="progressTitle" hidden>
+        <header class="page-heading">
+          <span class="eyebrow">Look how far you have come</span>
+          <h1 id="progressTitle">Your progress, your pace.</h1>
+          <p>There is no finish line here. Just new things you can do today that you couldn't do yesterday.</p>
+        </header>
+        <div class="progress-stat-grid">
+          <article class="progress-stat surface-card"><span class="stat-icon">✦</span><strong id="progressXp">0</strong><span>experience points</span></article>
+          <article class="progress-stat surface-card"><span class="stat-icon">↗</span><strong id="progressLevel">1</strong><span>current level</span></article>
+          <article class="progress-stat surface-card"><span class="stat-icon">♨</span><strong id="progressStreak">0</strong><span>day streak</span></article>
+          <article class="progress-stat surface-card"><span class="stat-icon">✓</span><strong id="progressChallenges">0</strong><span>challenges completed</span></article>
+        </div>
+        <section class="progress-lower">
+          <article class="surface-card progress-course-card"><span class="eyebrow">A good next step</span><h2 id="progressNextTitle">Start with the basics</h2><p id="progressNextText">A few short lessons will give you the building blocks for everything that follows.</p><button type="button" class="primary-action" data-go="learnView">Continue learning <span>→</span></button></article>
+          <article class="surface-card completed-card"><span class="eyebrow">Little wins</span><h2>Completed challenges</h2><div id="completedChallengeList" class="completed-challenge-list"></div></article>
+        </section>
+      </section>
+
+      <section class="workbench practice-view" id="practiceView" aria-label="Practice workspace" hidden>
       <article class="mission-card surface-card" id="missionCard">
         <div class="mission-header">
           <div class="mission-meta">
@@ -107,6 +199,7 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"></rect><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path></svg>
               Copy
             </button>
+            <label class="practice-language-picker"><span>Language</span><select id="languageSelect" aria-label="Choose programming language"></select></label>
             <button type="button" class="run-button" id="runButton">
               <span class="run-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 8 6-8 6Z"></path></svg></span>
               Run &amp; Check
@@ -132,6 +225,7 @@
             </button>
           </div>
         </section>
+      </section>
       </section>
     </main>
 
