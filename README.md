@@ -6,16 +6,17 @@ Code Training is a friendly, zero-dependency learning website for people discove
 
 - Home, Learn, Practice, Languages, and My Progress areas with in-page navigation
 - A 12-lesson beginner course organized into four levels
-- Starter challenge tracks for Lua, Python, JavaScript, TypeScript, Ruby, Go, Rust, Java, C, C++, C#, PHP, and Swift
-- Local draft saving, XP, course completion, levels, streaks, and challenge completion
+- Starter challenge tracks for Lua, Python, JavaScript, TypeScript, Ruby, Go, Rust, Java, C, C++, C#, PHP, Swift, Kotlin, SQL, Bash, Dart, and R
+- An Arcade with output prediction, bug spotting, and code-ordering mini-games
+- Local draft saving, XP, course and game progress, levels, streaks, and challenge completion
 - Light, dark, and system themes with six accent colors
 - Compact, default, and comfortable text scales
 - Split and focus layouts
-- Fluid or reduced motion
+- More fluid page changes, tactile card transitions, and configurable reduced motion
 - Optional soft Web Audio run and success chimes
 - Keyboard-friendly challenge navigation and code editor
 
-The challenge checker looks for the expected language syntax and patterns, then displays the challenge's sample output. It does not execute arbitrary user code or require language runtimes.
+The challenge checker looks for the expected language syntax and patterns, then displays the challenge's sample output. Arcade rounds are interactive knowledge games. The app does not execute arbitrary user code or require language runtimes.
 
 ## Run locally
 

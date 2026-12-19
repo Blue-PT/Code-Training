@@ -24,10 +24,11 @@
         <button type="button" class="nav-link active" data-view="homeView" aria-current="page">Home</button>
         <button type="button" class="nav-link" data-view="learnView">Learn</button>
         <button type="button" class="nav-link" data-view="practiceView">Practice</button>
+        <button type="button" class="nav-link" data-view="arcadeView">Arcade</button>
         <button type="button" class="nav-link" data-view="languageView">Languages</button>
         <button type="button" class="nav-link" data-view="progressView">My progress</button>
       </nav>
-      <label class="mobile-nav-wrap"><span class="sr-only">Navigate to</span><select id="mobileNavSelect" aria-label="Navigate to"><option value="homeView">Home</option><option value="learnView">Learn</option><option value="practiceView">Practice</option><option value="languageView">Languages</option><option value="progressView">My progress</option></select></label>
+      <label class="mobile-nav-wrap"><span class="sr-only">Navigate to</span><select id="mobileNavSelect" aria-label="Navigate to"><option value="homeView">Home</option><option value="learnView">Learn</option><option value="practiceView">Practice</option><option value="arcadeView">Arcade</option><option value="languageView">Languages</option><option value="progressView">My progress</option></select></label>
 
       <div class="utility-cluster">
         <button type="button" class="xp-pill" id="xpPill" aria-label="View learning progress">
@@ -76,12 +77,16 @@
               <button type="button" class="card-action" data-go="learnView">Open your course <span>→</span></button>
             </article>
             <article class="home-feature-card practice-feature">
-              <span class="feature-icon">⌘</span><span class="feature-kicker">Hands-on · 13 languages</span><h3>Make something work</h3><p>Choose a language, write a few lines, and get friendly feedback as you go.</p>
+              <span class="feature-icon">⌘</span><span class="feature-kicker">Hands-on · 18 languages</span><h3>Make something work</h3><p>Choose a language, write a few lines, and get friendly feedback as you go.</p>
               <button type="button" class="card-action" data-go="languageView">Choose a language <span>→</span></button>
             </article>
             <article class="home-feature-card progress-feature">
               <span class="feature-icon">↗</span><span class="feature-kicker">Your momentum</span><h3 id="homeProgressTitle">Every step counts</h3><p id="homeProgressSummary">Your first little win is just around the corner.</p>
               <button type="button" class="card-action" data-go="progressView">See your progress <span>→</span></button>
+            </article>
+            <article class="home-feature-card arcade-feature">
+              <span class="feature-icon">◈</span><span class="feature-kicker">Playful practice · 3 mini-games</span><h3>Take a tiny brain break</h3><p>Spot the output, fix a bug, or put code in the right order. No pressure, just play.</p>
+              <button type="button" class="card-action" data-go="arcadeView">Visit the Arcade <span>→</span></button>
             </article>
           </div>
         </section>
@@ -136,6 +141,25 @@
           <article class="surface-card progress-course-card"><span class="eyebrow">A good next step</span><h2 id="progressNextTitle">Start with the basics</h2><p id="progressNextText">A few short lessons will give you the building blocks for everything that follows.</p><button type="button" class="primary-action" data-go="learnView">Continue learning <span>→</span></button></article>
           <article class="surface-card completed-card"><span class="eyebrow">Little wins</span><h2>Completed challenges</h2><div id="completedChallengeList" class="completed-challenge-list"></div></article>
         </section>
+      </section>
+
+      <section class="page-view arcade-view" id="arcadeView" aria-labelledby="arcadeTitle" hidden>
+        <header class="page-heading arcade-heading">
+          <span class="eyebrow"><span class="arcade-live-dot"></span> Tiny games, mighty brain</span>
+          <h1 id="arcadeTitle">Welcome to the Arcade.</h1>
+          <p>Take a quick round, build your instincts, and earn a few points while you're here. Every game is short enough for a coffee break.</p>
+        </header>
+        <div class="arcade-scorebar surface-card">
+          <span class="arcade-score-icon">✦</span>
+          <span><strong id="arcadeWinCount">0</strong><small>rounds won</small></span>
+          <span class="arcade-score-divider"></span>
+          <span><strong id="arcadePlayCount">0</strong><small>rounds played</small></span>
+          <span class="arcade-score-note">First win in each game today earns <b>+5 XP</b></span>
+        </div>
+        <div class="arcade-layout">
+          <nav class="arcade-game-list" id="arcadeGameList" aria-label="Choose a mini-game"></nav>
+          <section class="arcade-game-panel surface-card" id="arcadeGamePanel" aria-live="polite"></section>
+        </div>
       </section>
 
       <section class="workbench practice-view" id="practiceView" aria-label="Practice workspace" hidden>
